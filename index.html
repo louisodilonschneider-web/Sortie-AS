@@ -145,6 +145,7 @@
   .ap-btn.go{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:var(--t,#fff)}
   .ap-btn.go small{color:inherit;opacity:.85}
   .ap-preview{max-height:none}
+  .ap-vierge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
   @media (max-width:860px){ .ap-preview .page{zoom:.45} .ap-preview{padding:10px} }
   .histo-head .ap-actions{display:flex;gap:8px;flex-wrap:wrap}
   .addline.acc{grid-template-columns:1fr 1fr}
@@ -259,6 +260,10 @@
         <button class="ap-btn" onclick="imprimer('parents')">🖨 Autorisations parents<small id="apNbPages"></small></button>
         <button class="ap-btn" onclick="imprimer('direction')">🖨 Récapitulatif direction<small id="apNbRecap"></small></button>
         <button class="ap-btn go" onclick="imprimer('both')">🖨 Les deux à la suite<small>parents puis direction</small></button>
+      </div>
+      <div class="ap-vierge">
+        <label class="check"><input type="checkbox" id="apVierge" onchange="S().modeVierge=this.checked;sauver();rendreApercu()"> ✍️ Autorisations vierges (noms écrits à la main)</label>
+        <span id="apViergeNb"></span>
       </div>
       <p class="hint">Fenêtre d'impression : format A4, puis « Enregistrer au format PDF » si tu veux un fichier.</p>
     </div>
@@ -592,11 +597,16 @@ function rendreApercu(){
     ['Horaires', `${s.liberation?'Cours '+fH2(s.liberation)+' · ':''}Départ ${fH2(s.depart)} · Retour vers ${fRetour(s)}`],
     ['Organisation', `${fTransport(s.transport).replace(/^./,c=>c.toUpperCase())}${s.repas?' · repas à prévoir':''}`],
     ['Encadrement', acc.length ? acc.map(x=>esc(x.nom)).join(', ') : '<i>aucun</i>'],
-    ['Élèves', `${s.eleves.length} élève${s.eleves.length>1?'s':''}${s.eleves.length?` · ${r}/${s.eleves.length} autorisations rendues`:''}`],
+    ['Élèves', s.modeVierge ? `Autorisations vierges (noms à la main) · ${nbFeuillesVierges(s)} feuille(s) = ${nbFeuillesVierges(s)*3} exemplaires` : `${s.eleves.length} élève${s.eleves.length>1?'s':''}${s.eleves.length?` · ${r}/${s.eleves.length} autorisations rendues`:''}`],
   ];
   document.getElementById('apResume').innerHTML = `<h2>L'événement</h2><table class="ap-resume">${L.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
   const tmp = document.createElement('div'); tmp.innerHTML = docParents(s);
   const p = tmp.querySelectorAll('.page').length;
+  document.getElementById('apVierge').checked = !!s.modeVierge;
+  document.getElementById('apViergeNb').innerHTML = s.modeVierge
+    ? `<button class="small" onclick="S().nbFeuilles=${Math.max(1,nbFeuillesVierges(s)-1)};sauver();rendreApercu()">−</button>
+       <b>${nbFeuillesVierges(s)}</b> feuille(s) = ${nbFeuillesVierges(s)*3} autorisations
+       <button class="small" onclick="S().nbFeuilles=${Math.min(30,nbFeuillesVierges(s)+1)};sauver();rendreApercu()">+</button>` : '';
   document.getElementById('apNbPages').textContent = `${p} page${p>1?'s':''} A4 · recto seul`;
   const r2 = pagesRecap(s);
   document.getElementById('apNbRecap').textContent = r2>1 ? `${r2} pages · recto-verso` : '1 page';
@@ -661,7 +671,13 @@ function slip(s, e){
   </div>`;
 }
 
+function nbFeuillesVierges(s){ return Math.min(30, Math.max(1, parseInt(s.nbFeuilles,10)||1)); }
 function docParents(s){
+  if(s.modeVierge){
+    let html = '';
+    for(let i=0;i<nbFeuillesVierges(s);i++) html += `<div class="page parents">${slip(s,null)}${slip(s,null)}${slip(s,null)}</div>`;
+    return html;
+  }
   const preRemplir = document.getElementById('optNoms').checked;
   const completer = document.getElementById('optCompleter').checked;
   const vierges = Math.max(0, parseInt(document.getElementById('optVierges').value,10)||0);
@@ -688,7 +704,9 @@ function docDirection(s){
   const lignes = el.length ? el.map((e,i)=>`<tr>
       <td class="c">${i+1}</td><td>${esc(e.nom)}</td><td>${esc(e.prenom)}</td><td class="c">${esc(e.classe)}</td>
       <td class="c">${e.rendue?'✔':'☐'}</td><td class="c">☐</td></tr>`).join('')
-    : `<tr><td colspan="6" class="c">Aucun élève inscrit</td></tr>`;
+    : s.modeVierge
+      ? Array.from({length:25},(_,i)=>`<tr><td class="c">${i+1}</td><td>&nbsp;</td><td></td><td></td><td class="c">☐</td><td class="c">☐</td></tr>`).join('')
+      : `<tr><td colspan="6" class="c">Aucun élève inscrit</td></tr>`;
   const acc = (s.accompagnateurs||[]).filter(a=>a.nom||a.tel);
   const tabAcc = `<p class="effectif"><b>Accompagnateurs : ${acc.length}</b>${acc.length&&el.length?` – taux d'encadrement : 1 adulte pour ${(el.length/acc.length).toFixed(1).replace('.0','').replace('.',',')} élèves`:''}</p>
     <table class="eleves" style="margin-bottom:5mm">
@@ -718,7 +736,8 @@ function docDirection(s){
     <p class="sub">${esc(s.type)} ${s.niveau?esc(s.niveau)+' ':''}UNSS – ${fDate(s.date)}</p>
     <table class="info">${lignesInfo.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
     ${tabAcc}
-    <p class="effectif"><b>Effectif : ${el.length} élève${el.length>1?'s':''}</b>${repartition?' ('+repartition+')':''} – Autorisations rendues : <b>${rendues}/${el.length}</b></p>
+    ${s.modeVierge && !el.length ? `<p class="effectif"><b>Effectif : liste à compléter à la main</b> – ${nbFeuillesVierges(s)*3} autorisations vierges distribuées</p>` : ''}
+    <p class="effectif" ${s.modeVierge && !el.length ? 'style="display:none"' : ''}><b>Effectif : ${el.length} élève${el.length>1?'s':''}</b>${repartition?' ('+repartition+')':''} – Autorisations rendues : <b>${rendues}/${el.length}</b></p>
     <table class="eleves">
       <thead><tr><th class="c" style="width:9mm">N°</th><th>Nom</th><th>Prénom</th><th class="c" style="width:20mm">Classe</th>
         <th class="c" style="width:24mm">Autorisation</th><th class="c" style="width:18mm">Présent</th></tr></thead>
@@ -1133,8 +1152,20 @@ const WIZ = [
         <button onclick="wizAjoutAcc()">Ajouter</button>
       </div>`;
   }},
-  {titre:"Quels élèves ?", aide:"Touche les élèves qui participent. Tu peux aussi en ajouter un à la main.", corps:()=>{
-    return htmlPicker() + `
+  {titre:"Quels élèves ?", aide:"Sélectionne les élèves, ou imprime des autorisations vierges où les noms seront écrits à la main.", corps:()=>{
+    const s = S();
+    const choix = `<div class="opts-grid">${optBtn('modeVierge',false,'👥 Je choisis les élèves')}${optBtn('modeVierge',true,'✍️ Autorisations vierges (noms à la main)')}</div>`;
+    if(s.modeVierge){
+      const n = nbFeuillesVierges(s);
+      return choix + `<label>Nombre de feuilles A4 à imprimer (3 autorisations par feuille)</label>
+        <div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center">
+          <button class="opt" onclick="wizSet('nbFeuilles', ${Math.max(1,n-1)})">−</button>
+          <div style="text-align:center;font-size:18px"><b>${n}</b> feuille${n>1?'s':''} = <b>${n*3}</b> autorisations</div>
+          <button class="opt" onclick="wizSet('nbFeuilles', ${Math.min(30,n+1)})">+</button>
+        </div>
+        <p class="hint">Les autorisations porteront des pointillés « ……… » pour le nom, le prénom et la classe. Le récapitulatif direction aura une liste vide à compléter.</p>`;
+    }
+    return choix + htmlPicker() + `
       <p class="picks-titre" style="margin-top:6px">✍️ Ajouter un élève à la main (il sera aussi gardé dans l'effectif) :</p>
       <input id="wNom" placeholder="NOM" onkeydown="if(event.key==='Enter')wizAjoutEleve()">
       <div style="display:grid;grid-template-columns:1fr 110px auto;gap:8px">
@@ -1152,7 +1183,7 @@ const WIZ = [
       ['Horaires', `${s.liberation?'Cours '+fH2(s.liberation)+'<br>':''}Départ ${fH2(s.depart)}<br>Retour vers ${fRetour(s)}`, 3],
       ['Organisation', `${fTransport(s.transport).replace(/^./,c=>c.toUpperCase())}${s.repas?'<br>Repas à prévoir':''}${s.infos?'<br>'+esc(s.infos):''}`, 4],
       ['Encadrement', (s.accompagnateurs||[]).length ? s.accompagnateurs.map(x=>esc(x.nom)).join(', ') : '<i>aucun</i>', 5],
-      ['Élèves', s.eleves.length ? `${s.eleves.length} élève${s.eleves.length>1?'s':''}<br><small>${trierEleves(s.eleves).map(e=>esc(e.prenom+' '+e.nom)).join(', ')}</small>` : '<i>aucun</i>', 6],
+      ['Élèves', s.modeVierge ? `Autorisations vierges : ${nbFeuillesVierges(s)} feuille(s), ${nbFeuillesVierges(s)*3} exemplaires` : s.eleves.length ? `${s.eleves.length} élève${s.eleves.length>1?'s':''}<br><small>${trierEleves(s.eleves).map(e=>esc(e.prenom+' '+e.nom)).join(', ')}</small>` : '<i>aucun</i>', 6],
     ];
     return `<table class="recap">${L.map(([k,v,i])=>`<tr><td>${k}</td><td>${v}</td><td><a onclick="wizAller(${i})">Modifier</a></td></tr>`).join('')}</table>`;
   }},
