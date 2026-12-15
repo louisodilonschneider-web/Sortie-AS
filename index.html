@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorties AS UNSS – Autorisations parentales</title>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#667085; --line:#d9dee7; --bg:#f3f5f9; --card:#fff;
+    --accent:#1f4fa3; --accent-soft:#e8eefb; --danger:#b42318; --ok:#067647;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+  header.top{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header.top h1{font-size:17px;margin:0;font-weight:650}
+  header.top .rgpd{font-size:12px;color:var(--muted)}
+  header.top .spacer{flex:1}
+  main{display:grid;grid-template-columns:minmax(380px,480px) 1fr;gap:18px;padding:18px 20px;align-items:start}
+  main > section:last-child{position:sticky;top:80px}
+  @media (max-width:1000px){main{grid-template-columns:1fr} main > section:last-child{position:static}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 12px}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 3px}
+  input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit;color:inherit;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  textarea{resize:vertical;min-height:54px}
+  .row{display:grid;gap:10px;margin-bottom:10px}
+  .r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}.r-art{grid-template-columns:90px 1fr}
+  .check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+  .check input{width:auto}
+  button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:6px;cursor:pointer}
+  button:hover{background:#f7f8fb}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:#1a4389}
+  button.danger{color:var(--danger)}
+  button.small{padding:3px 8px;font-size:12px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .sortie-bar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+  .sortie-bar > div{flex:1;min-width:200px}
+  table.list{width:100%;border-collapse:collapse;font-size:13px}
+  table.list th,table.list td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}
+  table.list th{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;cursor:pointer;user-select:none}
+  table.list td.c{text-align:center}
+  table.list input[type=checkbox]{width:auto}
+  .addline{display:grid;grid-template-columns:1fr 1fr 110px auto;gap:8px;margin-bottom:10px}
+  /* ===== Accueil / historique ===== */
+  .vue{max-width:1100px;margin:0 auto;padding:24px 20px}
+  .vue-titre{font-size:20px;margin:6px 0 18px;font-weight:650}
+  .tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-bottom:24px}
+  .tuile{border:none;border-radius:14px;padding:22px 16px;min-height:140px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;gap:6px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .12s, box-shadow .12s;background:var(--c);color:var(--t)}
+  .tuile:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.18);background:var(--c);filter:brightness(1.04)}
+  .tuile .ico{font-size:34px;line-height:1}
+  .tuile .nom{font-size:19px;font-weight:700}
+  .tuile .nb{font-size:13px;opacity:.9}
+  .tuile.autre{min-height:auto;padding:14px 16px}
+  .tuile.autre .ico{font-size:22px}
+  .etab-card{max-width:640px}
+  .histo-head{border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;background:var(--c);color:var(--t)}
+  .histo-head h2{margin:0;font-size:22px;flex:1}
+  .histo-head button{background:rgba(255,255,255,.92);border-color:transparent;color:#1d2433}
+  .histo-head button.big{font-weight:650;padding:9px 16px}
+  .histo-groupe{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 0 8px}
+  .sortie-ligne{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;cursor:pointer}
+  .sortie-ligne:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .sortie-ligne .date{font-weight:650;min-width:230px}
+  .sortie-ligne .lieu{flex:1;color:var(--muted);min-width:180px}
+  .sortie-ligne .chips{display:flex;gap:6px}
+  .chip{font-size:12px;background:#f1f3f7;border-radius:20px;padding:3px 9px;white-space:nowrap}
+  .chip.ok{background:#e6f4ec;color:var(--ok)}
+  .vide{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:30px;text-align:center;color:var(--muted)}
+  .edit-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-left:6px solid var(--c, var(--accent))}
+  .edit-titre{flex:1;font-weight:650;font-size:15px}
+  /* ===== Carnet de lieux / horaires types ===== */
+  .picks-zone{margin:0 0 10px}
+  .picks-zone:empty{display:none}
+  .picks-titre{font-size:12px;color:var(--muted);margin:0 0 6px}
+  .pick{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:22px;margin:0 6px 6px 0;background:#fff;overflow:hidden;max-width:100%}
+  .pick > button{border:none;border-radius:0;background:transparent;padding:7px 12px;font-size:13px;text-align:left}
+  .pick > button:first-child{white-space:normal}
+  .pick > button:hover{background:var(--accent-soft)}
+  .pick > button.x{padding:7px 10px;color:var(--muted);border-left:1px solid var(--line)}
+  .pick > button.x:hover{color:var(--danger);background:#fdeceb}
+  .pick small{color:var(--muted)}
+  .pick.on{border-color:var(--accent);background:var(--accent-soft)}
+  .pick.on > button{color:var(--accent);font-weight:650}
+  /* ===== Assistant pas à pas ===== */
+  #wiz{position:fixed;inset:0;background:rgba(20,24,35,.55);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+  #wiz.open{display:flex}
+  .wiz-box{background:#fff;border-radius:16px;width:min(600px,100%);max-height:100%;overflow:auto;padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px}
+  .wiz-top{display:flex;align-items:center;gap:10px}
+  .wiz-top .etape{font-size:12px;color:var(--muted);flex:1}
+  .wiz-prog{height:6px;background:#eef0f4;border-radius:4px;overflow:hidden}
+  .wiz-prog > div{height:100%;background:var(--c);transition:width .25s}
+  .wiz-box h3{font-size:21px;margin:0}
+  .wiz-box .aide{font-size:13px;color:var(--muted);margin:-8px 0 0}
+  .wiz-box input,.wiz-box select,.wiz-box textarea{font-size:16px;padding:11px 12px;border-radius:8px}
+  .wiz-box label{font-size:13px;margin-top:4px}
+  .opts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .opt{padding:13px 12px;font-size:15px;border-radius:10px;border:2px solid var(--line);background:#fff;text-align:center}
+  .opt.on{border-color:var(--c);background:color-mix(in srgb, var(--c) 14%, #fff);font-weight:650}
+  .wiz-nav{display:flex;gap:10px;margin-top:auto;padding-top:6px}
+  .wiz-nav button{flex:1;padding:13px;font-size:16px;border-radius:10px}
+  .wiz-nav button.go{background:var(--c);border-color:var(--c);color:var(--t);font-weight:650}
+  .recap{width:100%;border-collapse:collapse;font-size:14px}
+  .recap td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  .recap td:first-child{color:var(--muted);width:120px}
+  .recap td:last-child{text-align:right;width:70px}
+  .recap a{color:var(--accent);cursor:pointer;font-size:13px}
+  @media (max-width:600px){
+    .addline{grid-template-columns:1fr 1fr}
+    #wiz{padding:0}
+    .wiz-box{border-radius:0;height:100%;width:100%;padding:18px 16px}
+    .opts-grid{grid-template-columns:1fr 1fr}
+  }
+  /* ===== Effectif de l'AS / sélection au toucher ===== */
+  .eff-card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;border-left:6px solid var(--c)}
+  .eff-card > summary{padding:14px 16px;font-weight:650;font-size:15px;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px;margin:0}
+  .eff-card > summary::-webkit-details-marker{display:none}
+  .eff-card > summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+  .eff-card[open] > summary::after{content:"▴"}
+  .eff-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+  .eff-import{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .picker{--c:var(--accent);--t:#fff}
+  .picker-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .picker-top input{flex:1;min-width:150px}
+  .picker-count{font-size:13px;font-weight:650;color:var(--ink)}
+  .pk-classe{margin:10px 0 6px;display:flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:650}
+  .pk-classe button{text-transform:none;letter-spacing:0;font-weight:400}
+  .pk-list{display:flex;flex-wrap:wrap;gap:6px}
+  .pk{border:2px solid var(--line);background:#fff;border-radius:22px;padding:7px 13px;font-size:14px;cursor:pointer;line-height:1.2}
+  .pk:hover{border-color:var(--c)}
+  .pk.sel{background:var(--c);border-color:var(--c);color:var(--t);font-weight:650}
+  .pk.sel::before{content:"✓ "}
+  .pk .x{margin-left:6px;color:var(--muted)}
+  .wiz-box .pk{font-size:15px;padding:9px 14px}
+  /* ===== Aperçu & impression ===== */
+  .ap-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:800px){.ap-grid{grid-template-columns:1fr}}
+  .ap-resume{width:100%;border-collapse:collapse;font-size:14px}
+  .ap-resume td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ap-resume td:first-child{color:var(--muted);width:120px}
+  .ap-btns{display:flex;flex-direction:column;gap:8px}
+  .ap-btn{padding:13px 14px;font-size:15px;font-weight:650;border-radius:10px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .ap-btn small{font-weight:400;color:var(--muted);font-size:12px}
+  .ap-btn.go{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:var(--t,#fff)}
+  .ap-btn.go small{color:inherit;opacity:.85}
+  .ap-preview{max-height:none}
+  @media (max-width:860px){ .ap-preview .page{zoom:.45} .ap-preview{padding:10px} }
+  .histo-head .ap-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .addline.acc{grid-template-columns:1fr 1fr}
+  .stats{font-size:12px;color:var(--muted);margin:8px 0 0}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+  .tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .preview-wrap{background:#e4e7ee;border-radius:10px;padding:18px;overflow:auto;max-height:calc(100vh - 150px)}
+  .preview-wrap .page{margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  details summary{cursor:pointer;color:var(--accent);font-size:13px;margin:6px 0}
+  .hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+  .opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .opts input[type=number]{width:60px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+  .toast.show{opacity:1}
+
+  /* ===== Documents (écran + impression) ===== */
+  .page{width:210mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;padding:12mm}
+  .page.parents{height:297mm;padding:12mm;display:flex;flex-direction:column}
+  .slip{height:91mm;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:10.5pt;line-height:1.38;padding:0 4mm;position:relative}
+  .slip + .slip{border-top:1.2px dashed #000}
+  .slip + .slip::before{content:"✂";position:absolute;top:-9px;left:-2mm;font-size:13px;background:#fff;padding:0 2px;line-height:1}
+  .slip h3{font-size:11pt;font-weight:normal;margin:0 0 2.2mm}
+  .slip p{margin:0 0 2mm}
+  .slip .ident{text-align:center}
+  .slip u{text-underline-offset:2px}
+  .slip .sign{margin-top:1mm}
+  .page.direction{font-size:10pt;line-height:1.35}
+  .dir-head{display:flex;justify-content:space-between;border-bottom:1.5px solid #000;padding-bottom:3mm;margin-bottom:5mm;font-size:9.5pt}
+  .dir-head strong{font-size:11pt}
+  .page.direction h3{text-align:center;font-size:14pt;margin:0 0 1mm}
+  .page.direction .sub{text-align:center;margin:0 0 5mm;font-size:10.5pt}
+  table.info{width:100%;border-collapse:collapse;margin-bottom:5mm}
+  table.info th,table.info td{border:1px solid #000;padding:1.6mm 2.5mm;text-align:left;vertical-align:top}
+  table.info th{width:46mm;background:#eee;font-weight:bold}
+  .effectif{margin:0 0 3mm;font-size:10.5pt}
+  table.eleves{width:100%;border-collapse:collapse;font-size:9.5pt}
+  table.eleves th,table.eleves td{border:1px solid #000;padding:1.3mm 2mm}
+  table.eleves th{background:#eee;text-align:left}
+  table.eleves td.c,table.eleves th.c{text-align:center}
+  table.eleves tr{break-inside:avoid}
+  .visas{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:7mm;break-inside:avoid}
+  .visas div{border:1px solid #000;height:30mm;padding:2mm 3mm;font-size:9.5pt}
+  .empty-doc{padding:40mm 10mm;text-align:center;color:#555;font-size:12pt}
+
+  #print-area{display:none}
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:#fff}
+    header.top,main,.vue,.toast,#wiz{display:none!important}
+    #print-area{display:block}
+    .page{box-shadow:none;margin:0;break-after:page}
+    .page:last-child{break-after:auto}
+    .page.direction{padding:12mm 12mm}
+    table.eleves thead{display:table-header-group}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 onclick="afficherAccueil()" style="cursor:pointer" title="Retour à l'accueil">🏠 Sorties AS UNSS – Autorisations parentales</h1>
+  <span class="rgpd">🔒 Données enregistrées uniquement dans ce navigateur, sur cet ordinateur. Rien n'est envoyé sur internet.</span>
+  <span class="spacer"></span>
+  <div class="btns">
+    <button onclick="exporterJSON()" title="Télécharger une sauvegarde de toutes les sorties">Sauvegarder (fichier)</button>
+    <button onclick="document.getElementById('fImport').click()">Restaurer</button>
+    <input type="file" id="fImport" accept=".json,application/json" style="display:none" onchange="importerJSON(this)">
+    <button class="danger" onclick="toutEffacer()">Tout effacer</button>
+  </div>
+</header>
+
+<!-- ===== Accueil : choix de l'AS ===== -->
+<section id="vueAccueil" class="vue">
+  <h2 class="vue-titre">Choisis l'activité de l'AS</h2>
+  <div class="tuiles" id="tuiles"></div>
+  <div class="card etab-card">
+    <h2>Établissement</h2>
+    <div class="row r2">
+      <div><label>Nom du collège</label><input data-g="etab" placeholder="Collège …"></div>
+      <div><label>Ville du collège</label><input data-g="etabVille" placeholder="Ville"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Historique d'une AS ===== -->
+<section id="vueHisto" class="vue" style="display:none">
+  <div class="histo-head" id="histoHead"></div>
+  <div id="effectifZone"></div>
+  <div id="histoListe"></div>
+</section>
+
+<!-- ===== Aperçu & impression d'une sortie ===== -->
+<section id="vueApercu" class="vue" style="display:none">
+  <div class="histo-head" id="apHead"></div>
+  <div class="ap-grid">
+    <div class="card" id="apResume"></div>
+    <div class="card ap-print">
+      <h2>Imprimer</h2>
+      <div class="ap-btns">
+        <button class="ap-btn" onclick="imprimer('parents')">🖨 Autorisations parents<small id="apNbPages"></small></button>
+        <button class="ap-btn" onclick="imprimer('direction')">🖨 Récapitulatif direction<small>1 document</small></button>
+        <button class="ap-btn go" onclick="imprimer('both')">🖨 Les deux à la suite<small>parents + direction</small></button>
+      </div>
+      <p class="hint">Fenêtre d'impression : format A4, puis « Enregistrer au format PDF » si tu veux un fichier.</p>
+    </div>
+  </div>
+  <div class="tabs" style="margin-top:4px">
+    <button id="apTabP" class="on" onclick="apVue('parents')">Aperçu : autorisations parents</button>
+    <button id="apTabD" onclick="apVue('direction')">Aperçu : récapitulatif direction</button>
+  </div>
+  <div class="preview-wrap ap-preview" id="apPreview"></div>
+</section>
+
+<main id="vueEdition" style="display:none">
+  <!-- ===== Colonne gauche : saisie ===== -->
+  <section>
+    <div class="card edit-bar" id="editBar">
+      <button onclick="afficherHisto(asDe(S()))" id="btnRetourHisto">← Historique</button>
+      <div class="edit-titre" id="editTitre"></div>
+      <div class="btns">
+        <button class="primary" onclick="ouvrirApercu(S().id)">👁 Aperçu & impression</button>
+        <button onclick="wizOuvrir()">🪄 Assistant</button>
+        <button onclick="dupliquerSortie(S().id)" title="Copie la sortie avec ses élèves et accompagnateurs">Dupliquer</button>
+        <button class="danger" onclick="supprimerSortie(S().id)">Supprimer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Événement</h2>
+      <div class="row r3">
+        <div><label>AS concernée</label>
+          <select data-f="as">
+            <option>Gymnastique</option><option>Danse</option><option>Basketball</option>
+            <option>Football masculin</option><option>Football féminin</option><option value="__autre">Autre…</option>
+          </select>
+        </div>
+        <div><label>Type</label>
+          <select data-f="type"><option>Compétition</option><option>Rencontre</option></select>
+        </div>
+        <div><label>Niveau</label>
+          <select data-f="niveau">
+            <option>district</option><option>départementale</option><option>académique</option>
+            <option>inter-établissements</option><option>régionale</option><option value="">(aucun)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" id="rowAutre" style="display:none">
+        <div><label>Nom de l'AS (autre)</label><input data-f="asAutre" placeholder="ex. Badminton"></div>
+      </div>
+      <div class="picks-zone" id="mercredisForm"></div>
+      <div class="row r2">
+        <div><label>Date (ou saisie manuelle)</label><input type="date" data-f="date"></div>
+        <div><label>Ville du lieu</label><input data-f="ville" placeholder="ex. Noisy-le-Grand"></div>
+      </div>
+      <div class="picks-zone" id="carnetForm"></div>
+      <div class="row r-art">
+        <div><label>Article</label>
+          <select data-f="article"><option>au</option><option>à la</option><option>à l'</option><option>aux</option><option>à</option></select>
+        </div>
+        <div><label>Lieu (gymnase, stade…)</label><input data-f="lieu" placeholder="ex. Gymnase de la Butte Verte"></div>
+      </div>
+      <div class="row">
+        <div><label>Adresse</label><input data-f="adresse" placeholder="ex. 5 boulevard du Champy-Richardets"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Horaires et organisation</h2>
+      <div class="picks-zone" id="horairesForm"></div>
+      <div class="row r3">
+        <div><label>Libérés de cours à</label><input type="time" data-f="liberation"></div>
+        <div><label>Départ du collège</label><input type="time" data-f="depart"></div>
+        <div><label>Transport</label>
+          <select data-f="transport">
+            <option value="bus">Bus</option><option value="car">Car</option><option value="minibus">Minibus</option>
+            <option value="tc">Transports en commun</option><option value="pied">À pied</option>
+          </select>
+        </div>
+      </div>
+      <div class="row r2">
+        <div><label>Retour au collège vers</label><input type="time" data-f="retour1"></div>
+        <div><label>… jusqu'à (facultatif)</label><input type="time" data-f="retour2"></div>
+      </div>
+      <div class="row"><div><button class="small" onclick="enregistrerHoraire()">💾 Enregistrer ces horaires comme modèle</button></div></div>
+      <div class="row">
+        <label class="check"><input type="checkbox" data-f="repas"> Prévoir un repas pour le midi</label>
+      </div>
+      <div class="row">
+        <div><label>Informations complémentaires (facultatif, imprimées sur l'autorisation)</label>
+          <textarea data-f="infos" placeholder="ex. Prévoir la tenue de compétition et une gourde."></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Accompagnateurs <span style="text-transform:none;letter-spacing:0;font-weight:400">(récapitulatif direction uniquement)</span></h2>
+      <div class="addline acc">
+        <input id="inAccNom" placeholder="Nom (ex. M. MARTIN)" onkeydown="if(event.key==='Enter')ajouterAcc()">
+        <input id="inAccFonction" placeholder="Fonction" list="dlFonctions" onkeydown="if(event.key==='Enter')ajouterAcc()">
+        <input id="inAccTel" placeholder="Téléphone" onkeydown="if(event.key==='Enter')ajouterAcc()">
+        <button class="primary" onclick="ajouterAcc()">Ajouter</button>
+      </div>
+      <datalist id="dlFonctions">
+        <option value="Professeur d'EPS – responsable"><option value="Professeur d'EPS"><option value="Professeur"><option value="CPE">
+        <option value="AED"><option value="AESH"><option value="Parent accompagnateur">
+      </datalist>
+      <table class="list">
+        <thead><tr><th style="cursor:default">Nom</th><th style="cursor:default">Fonction</th><th style="cursor:default">Téléphone</th><th></th></tr></thead>
+        <tbody id="tbAcc"></tbody>
+      </table>
+      <p class="stats" id="statsAcc"></p>
+      <div class="row" style="margin-top:10px">
+        <div><label>Remarques pour la direction</label><textarea data-f="remarques" placeholder="ex. Réservation bus n°…, élèves à récupérer sur place…"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card" id="carteEleves">
+      <h2>Élèves</h2>
+      <div id="pickerForm"></div>
+      <p class="picks-titre" style="margin-top:10px">✍️ Ajouter un élève à la main :</p>
+      <div class="addline">
+        <input id="inNom" placeholder="NOM" onkeydown="if(event.key==='Enter')ajouterEleve()">
+        <input id="inPrenom" placeholder="Prénom" onkeydown="if(event.key==='Enter')ajouterEleve()">
+        <input id="inClasse" placeholder="Classe" list="dlClasses" onkeydown="if(event.key==='Enter')ajouterEleve()">
+        <button class="primary" onclick="ajouterEleve()">Ajouter</button>
+      </div>
+      <label class="check" style="margin:-4px 0 8px"><input type="checkbox" id="optAjoutEffectif" checked> L'ajouter aussi à l'effectif de l'AS</label>
+      <datalist id="dlClasses"></datalist>
+      <details>
+        <summary>Coller une liste (depuis Pronote, un tableur…)</summary>
+        <textarea id="taColler" rows="5" placeholder="Une ligne par élève : NOM ; Prénom ; Classe&#10;(séparateurs acceptés : tabulation, point-virgule ou virgule)"></textarea>
+        <div class="btns" style="margin-top:6px"><button onclick="collerListe()">Importer ces lignes</button></div>
+      </details>
+      <table class="list" style="margin-top:10px">
+        <thead><tr>
+          <th style="width:28px">#</th>
+          <th onclick="trier('nom')">Nom ↕</th>
+          <th onclick="trier('prenom')">Prénom ↕</th>
+          <th onclick="trier('classe')">Classe ↕</th>
+          <th class="c" title="Autorisation signée rendue">Rendue</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="tbEleves"></tbody>
+      </table>
+      <p class="stats" id="stats"></p>
+    </div>
+  </section>
+
+  <!-- ===== Colonne droite : aperçu ===== -->
+  <section>
+    <div class="card">
+      <div class="tabs">
+        <button id="tabP" class="on" onclick="setVue('parents')">Autorisations parents</button>
+        <button id="tabD" onclick="setVue('direction')">Récapitulatif direction</button>
+        <span class="spacer" style="flex:1"></span>
+        <button class="primary" onclick="imprimer(vue)">🖨 Imprimer / PDF</button>
+      </div>
+      <div class="opts" id="optsParents">
+        <label class="check"><input type="checkbox" id="optNoms" checked onchange="rendre()"> Pré-remplir nom et classe de chaque élève</label>
+        <label class="check"><input type="checkbox" id="optCompleter" checked onchange="rendre()"> Compléter la dernière page avec des autorisations vierges</label>
+        <label class="check">Pages vierges en plus <input type="number" id="optVierges" min="0" max="20" value="0" onchange="rendre()"></label>
+      </div>
+      <p class="hint" id="hintPrint">Dans la fenêtre d'impression : format A4, marges « Aucune » ou « Par défaut », et choisis « Enregistrer au format PDF » pour obtenir un fichier PDF.</p>
+    </div>
+    <div class="preview-wrap" id="preview"></div>
+  </section>
+</main>
+
+<div id="print-area"></div>
+<div id="wiz" role="dialog" aria-modal="true"><div class="wiz-box" id="wizBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== Données ================== */
+const CLE = 'as-unss-sorties-v1';
+let etat = charger();
+let vue = 'parents';
+let ordreTri = {cle:'classe', sens:1};
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function sortieVide(){
+  return { id:uid(), as:'Gymnastique', asAutre:'', type:'Compétition', niveau:'district',
+    date:'', ville:'', article:'au', lieu:'', adresse:'',
+    liberation:'', depart:'', retour1:'', retour2:'', transport:'tc', repas:true, infos:'',
+    accompagnateurs:[], remarques:'', eleves:[] };
+}
+/* Reprise des anciennes sorties (champ accompagnateur unique) */
+function migrer(e){
+  e.sorties.forEach(s=>{
+    if(!Array.isArray(s.accompagnateurs)){
+      s.accompagnateurs = [];
+      if(s.accomp || s.telAccomp){
+        (s.accomp||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean).forEach((n,i)=>
+          s.accompagnateurs.push({id:uid(), nom:n, fonction:'', tel:i===0?(s.telAccomp||''):''}));
+        if(!s.accomp && s.telAccomp) s.accompagnateurs.push({id:uid(), nom:'', fonction:'', tel:s.telAccomp});
+      }
+    }
+    delete s.accomp; delete s.telAccomp;
+  });
+  return e;
+}
+
+function charger(){
+  let e = null;
+  try { e = JSON.parse(localStorage.getItem(CLE)); } catch(err) {}
+  if(!e || !Array.isArray(e.sorties)) e = { etab:'', etabVille:'', sorties:[], courante:null };
+  if(!e.etab) e.etab = 'Collège Louis Pasteur';
+  if(!e.etabVille) e.etabVille = 'Villemomble';
+  migrer(e);
+  e.sorties = e.sorties.filter(s=>!estVide(s));
+  return e;
+}
+let tSave;
+function sauver(){
+  clearTimeout(tSave);
+  tSave = setTimeout(()=>{
+    try { localStorage.setItem(CLE, JSON.stringify(etat)); }
+    catch(err){ toast("⚠ Sauvegarde automatique impossible dans ce navigateur : utilise « Sauvegarder (fichier) »."); }
+  }, 200);
+}
+function S(){ return etat.sorties.find(s=>s.id===etat.courante) || etat.sorties[0] || sortieVide(); }
+function estVide(s){ return !s.date && !s.lieu && !s.ville && !s.adresse && !(s.eleves||[]).length && !(s.accompagnateurs||[]).length; }
+
+/* ===== Activités et couleurs (écran uniquement, l'impression reste en noir et blanc) ===== */
+const ACTIVITES = [
+  {k:'Danse',             label:'Danse',             ico:'💃', c:'#7B2FBE', t:'#fff'},
+  {k:'Gymnastique',       label:'Gymnastique',       ico:'🤸', c:'#F7C800', t:'#2b2100'},
+  {k:'Basketball',        label:'Basketball',        ico:'🏀', c:'#E8731A', t:'#fff'},
+  {k:'Football féminin',  label:'Football féminin',  ico:'⚽', c:'#E6519A', t:'#fff'},
+  {k:'Football masculin', label:'Football masculin', ico:'⚽', c:'#1F3FBF', t:'#fff'},
+  {k:'__autre',           label:'Autre AS',          ico:'➕', c:'#667085', t:'#fff'},
+];
+const act = k => ACTIVITES.find(a=>a.k===k) || ACTIVITES[ACTIVITES.length-1];
+function asDe(s){ return ACTIVITES.some(a=>a.k===s.as) ? s.as : '__autre'; }
+let asCourante = null;
+const ENS_DEFAUT = {
+  'Gymnastique':'M. SCHNEIDER', 'Danse':'Mme ALLARD', 'Basketball':'Mme WATTRON',
+  'Football féminin':'M. JACCAZ', 'Football masculin':'M. BROS'
+};
+function enseignants(){
+  if(!Array.isArray(etat.enseignants))
+    etat.enseignants = Object.values(ENS_DEFAUT).map(n=>({id:uid(), nom:n, fonction:"Professeur d'EPS", tel:''}));
+  return etat.enseignants;
+}
+function memoriserEnseignant(nom, fonction, tel){
+  if(!nom) return;
+  const l = enseignants(), ex = l.find(x=>x.nom.toLowerCase()===nom.toLowerCase());
+  if(ex){ if(tel) ex.tel = tel; if(fonction && !ex.fonction) ex.fonction = fonction; }
+  else l.push({id:uid(), nom, fonction:fonction||'', tel:tel||''});
+}
+
+function montrer(id){
+  ['vueAccueil','vueHisto','vueApercu','vueEdition'].forEach(v=>document.getElementById(v).style.display = v===id ? '' : 'none');
+  window.scrollTo(0,0);
+}
+function afficherAccueil(){
+  etat.sorties = etat.sorties.filter(s=>!estVide(s)); sauver();
+  document.querySelectorAll('[data-g]').forEach(inp=>{ inp.value = etat[inp.dataset.g] || ''; });
+  document.getElementById('tuiles').innerHTML = ACTIVITES.map(a=>{
+    const n = etat.sorties.filter(s=>asDe(s)===a.k).length;
+    return `<button class="tuile ${a.k==='__autre'?'autre':''}" style="--c:${a.c};--t:${a.t}" onclick="afficherHisto('${a.k}')">
+      <span class="ico">${a.ico}</span><span class="nom">${a.label}</span>
+      <span class="nb">${n ? n+' sortie'+(n>1?'s':'') : 'Aucune sortie'}</span></button>`;
+  }).join('');
+  montrer('vueAccueil');
+}
+function afficherHisto(k, effOuvert, focusAjout){
+  asCourante = k;
+  etat.sorties = etat.sorties.filter(s=>!estVide(s)); sauver();
+  const a = act(k);
+  const head = document.getElementById('histoHead');
+  head.style.setProperty('--c', a.c); head.style.setProperty('--t', a.t);
+  head.innerHTML = `<button onclick="afficherAccueil()">← Toutes les AS</button>
+    <h2>${a.ico} ${a.label}</h2>
+    <button class="big" onclick="nouvelleSortie()">+ Nouvelle sortie</button>`;
+  const auj = new Date().toISOString().slice(0,10);
+  const liste = etat.sorties.filter(s=>asDe(s)===k);
+  const aVenir = liste.filter(s=>!s.date || s.date>=auj).sort((x,y)=>(x.date||'9999').localeCompare(y.date||'9999'));
+  const passees = liste.filter(s=>s.date && s.date<auj).sort((x,y)=>y.date.localeCompare(x.date));
+  const ligne = s=>{
+    const n = s.eleves.length, r = s.eleves.filter(e=>e.rendue).length, nA = (s.accompagnateurs||[]).length;
+    return `<div class="sortie-ligne" style="--c:${a.c}" onclick="ouvrirApercu('${s.id}')">
+      <div class="date">${s.date ? fDate(s.date) : 'Date à définir'}</div>
+      <div class="lieu">${k==='__autre' ? '<b>'+esc(nomAS(s))+'</b> – ' : ''}${esc(s.type)} ${esc(s.niveau||'')}${s.lieu ? ' – '+esc(s.lieu) : ''}${s.ville ? ', '+esc(s.ville) : ''}</div>
+      <div class="chips">
+        <span class="chip">${n} élève${n>1?'s':''}</span>
+        <span class="chip ${n && r===n ? 'ok' : ''}">${r}/${n} autorisations</span>
+        <span class="chip">${nA} accomp.</span>
+      </div>
+      <div class="btns" onclick="event.stopPropagation()">
+        <button class="small" onclick="ouvrirApercu('${s.id}')">Ouvrir</button>
+        <button class="small" onclick="ouvrirApercu('${s.id}');wizOuvrir()">Modifier</button>
+        <button class="small" onclick="dupliquerSortie('${s.id}')">Dupliquer</button>
+        <button class="small danger" onclick="supprimerSortie('${s.id}')">Supprimer</button>
+      </div>
+    </div>`;
+  };
+  document.getElementById('histoListe').innerHTML = liste.length
+    ? (aVenir.length ? `<div class="histo-groupe">À venir</div>${aVenir.map(ligne).join('')}` : '')
+      + (passees.length ? `<div class="histo-groupe">Sorties passées</div>${passees.map(ligne).join('')}` : '')
+    : `<div class="vide">Aucune sortie enregistrée pour ${a.label}.<br><br><button class="primary" onclick="nouvelleSortie()">+ Créer la première sortie</button></div>`;
+  document.getElementById('effectifZone').innerHTML = htmlEffectifZone(k, effOuvert);
+  if(!effOuvert) montrer('vueHisto');
+  if(focusAjout) setTimeout(()=>document.getElementById('effNom')?.focus(), 30);
+}
+function ouvrirSortie(id){
+  etat.courante = id; sauver(); remplirFormulaire(); montrer('vueEdition');
+}
+let apDoc = 'parents';
+function ouvrirApercu(id){
+  etat.courante = id; sauver();
+  rendreApercu(); montrer('vueApercu');
+}
+function apVue(v){ apDoc = v; rendreApercu(); }
+function rendreApercu(){
+  const s = S(), a = act(asDe(s));
+  const head = document.getElementById('apHead');
+  head.style.setProperty('--c', a.c); head.style.setProperty('--t', a.t);
+  document.querySelector('#vueApercu .ap-print').style.cssText = `--c:${a.c};--t:${a.t}`;
+  head.innerHTML = `<button onclick="afficherHisto('${asDe(s)}')">← Historique ${esc(a.label)}</button>
+    <h2>${a.ico} ${esc(nomAS(s))} – ${s.date ? fDate(s.date) : 'date à définir'}</h2>
+    <div class="ap-actions">
+      <button class="big" onclick="wizOuvrir()">🪄 Modifier l'événement</button>
+      <button onclick="ouvrirSortie(S().id)">📝 Toutes les informations</button>
+    </div>`;
+  const acc = (s.accompagnateurs||[]).filter(x=>x.nom);
+  const r = s.eleves.filter(e=>e.rendue).length;
+  const L = [
+    ['Événement', `${esc(s.type)} ${esc(s.niveau||'')} UNSS`],
+    ['Lieu', s.lieu ? `${esc(s.lieu)}${s.adresse?', '+esc(s.adresse):''}${s.ville?' – '+esc(s.ville):''}` : '<i>à compléter</i>'],
+    ['Horaires', `${s.liberation?'Cours '+fH2(s.liberation)+' · ':''}Départ ${fH2(s.depart)} · Retour vers ${fRetour(s)}`],
+    ['Organisation', `${fTransport(s.transport).replace(/^./,c=>c.toUpperCase())}${s.repas?' · repas à prévoir':''}`],
+    ['Encadrement', acc.length ? acc.map(x=>esc(x.nom)).join(', ') : '<i>aucun</i>'],
+    ['Élèves', `${s.eleves.length} élève${s.eleves.length>1?'s':''}${s.eleves.length?` · ${r}/${s.eleves.length} autorisations rendues`:''}`],
+  ];
+  document.getElementById('apResume').innerHTML = `<h2>L'événement</h2><table class="ap-resume">${L.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
+  const tmp = document.createElement('div'); tmp.innerHTML = docParents(s);
+  const p = tmp.querySelectorAll('.page').length;
+  document.getElementById('apNbPages').textContent = `${p} page${p>1?'s':''} A4`;
+  document.getElementById('apTabP').classList.toggle('on', apDoc==='parents');
+  document.getElementById('apTabD').classList.toggle('on', apDoc==='direction');
+  document.getElementById('apPreview').innerHTML = apDoc==='parents' ? docParents(s) : docDirection(s);
+}
+
+/* ================== Formatage ================== */
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nomAS(s){ return s.as==='__autre' ? (s.asAutre||'…') : s.as; }
+function fDate(d){
+  if(!d) return '…………………';
+  const x = new Date(d+'T12:00:00');
+  const t = x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function fDateCourte(d){ if(!d) return 'sans date'; const [y,m,j]=d.split('-'); return `${j}/${m}/${y}`; }
+function fH(h){ if(!h) return '………'; const [H,M]=h.split(':'); return `${parseInt(H,10)}h${M==='00'?'':M}`; }
+function fH2(h){ if(!h) return '………'; const [H,M]=h.split(':'); return `${parseInt(H,10)}h${M}`; }
+function fRetour(s){
+  if(!s.retour1) return '………';
+  return s.retour2 ? `${fH(s.retour1)}-${fH(s.retour2)}` : fH(s.retour1);
+}
+function fTransport(t){ return ({bus:'en bus',car:'en car',minibus:'en minibus',tc:'en transports en commun',pied:'à pied'})[t] || 'en bus'; }
+function fLieu(s){
+  const art = s.article || 'au';
+  const lieu = s.lieu ? esc(s.lieu) : '…………………';
+  return art==="à l'" ? `à l'<b>${lieu}</b>` : `${art} <b>${lieu}</b>`;
+}
+function intitule(s){ return `${s.type} ${s.niveau ? s.niveau+' ' : ''}de ${esc(nomAS(s))} UNSS`; }
+function trierEleves(liste){
+  const {cle,sens} = ordreTri;
+  const autres = ['classe','nom','prenom'].filter(k=>k!==cle);
+  return [...liste].sort((a,b)=>{
+    for(const k of [cle,...autres]){
+      const r = (a[k]||'').localeCompare(b[k]||'','fr',{numeric:true,sensitivity:'base'});
+      if(r) return k===cle ? r*sens : r;
+    }
+    return 0;
+  });
+}
+
+/* ================== Documents ================== */
+function slip(s, e){
+  const pts = '………………………………';
+  const parent = `Je soussigné(e) ${pts}, autorise mon enfant `;
+  const enfant = e ? `<b>${esc(e.prenom)} ${esc(e.nom)}</b>` : pts;
+  const classe = e ? `<b>${esc(e.classe)||'…………'}</b>` : '…………………';
+  const ville = s.ville ? esc(s.ville) : '…………………';
+  const adresse = s.adresse ? `, <b>${esc(s.adresse)}</b>` : '';
+  const infos = s.infos ? `<p>${esc(s.infos).replace(/\n/g,'<br>')}</p>` : '';
+  return `<div class="slip">
+    <h3>Autorisation parentale - ${esc(s.type)} UNSS ${esc(nomAS(s))}</h3>
+    <p class="ident">${parent}${enfant}<br>en classe de ${classe} à participer à la ${intitule(s)}.</p>
+    <p>Celle-ci se déroulera le <b>${fDate(s.date)}</b> à <b>${ville}</b>,<br>${fLieu(s)}${adresse}.</p>
+    <p>${s.liberation ? `Les élèves seront libérés de cours à ${fH2(s.liberation)}.<br>` : ''}<b>Le départ du collège est prévu à ${fH2(s.depart)}.</b>${s.repas ? '<br><u>Prévoir un repas pour le midi</u>.' : ''}</p>
+    <p>Le retour est prévu au collège vers ${fRetour(s)}.<br>Le trajet se fera ${fTransport(s.transport)}.</p>
+    ${infos}
+    <p>Numéro à contacter en cas d'urgence : ……………………………</p>
+    <p class="sign">Signature ……………………</p>
+  </div>`;
+}
+
+function docParents(s){
+  const preRemplir = document.getElementById('optNoms').checked;
+  const completer = document.getElementById('optCompleter').checked;
+  const vierges = Math.max(0, parseInt(document.getElementById('optVierges').value,10)||0);
+  let items = preRemplir ? trierEleves(s.eleves) : [];
+  if(!preRemplir && !vierges && !s.eleves.length) items = [null,null,null];
+  if(!preRemplir && s.eleves.length) items = Array(Math.ceil(s.eleves.length/3)*3).fill(null);
+  if(completer && items.length%3) items = items.concat(Array(3-items.length%3).fill(null));
+  items = items.concat(Array(vierges*3).fill(null));
+  if(!items.length) items = [null,null,null];
+  let html = '';
+  for(let i=0;i<items.length;i+=3){
+    html += `<div class="page parents">${items.slice(i,i+3).map(e=>slip(s,e)).join('')}</div>`;
+  }
+  return html;
+}
+
+function docDirection(s){
+  const el = trierEleves(s.eleves);
+  const parClasse = {};
+  el.forEach(e=>{ const c=e.classe||'?'; parClasse[c]=(parClasse[c]||0)+1; });
+  const repartition = Object.keys(parClasse).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}))
+    .map(c=>`${esc(c)} : ${parClasse[c]}`).join(' – ');
+  const rendues = el.filter(e=>e.rendue).length;
+  const lignes = el.length ? el.map((e,i)=>`<tr>
+      <td class="c">${i+1}</td><td>${esc(e.nom)}</td><td>${esc(e.prenom)}</td><td class="c">${esc(e.classe)}</td>
+      <td class="c">${e.rendue?'✔':'☐'}</td><td class="c">☐</td></tr>`).join('')
+    : `<tr><td colspan="6" class="c">Aucun élève inscrit</td></tr>`;
+  const acc = (s.accompagnateurs||[]).filter(a=>a.nom||a.tel);
+  const tabAcc = `<p class="effectif"><b>Accompagnateurs : ${acc.length}</b>${acc.length&&el.length?` – taux d'encadrement : 1 adulte pour ${(el.length/acc.length).toFixed(1).replace('.0','').replace('.',',')} élèves`:''}</p>
+    <table class="eleves" style="margin-bottom:5mm">
+      <thead><tr><th class="c" style="width:9mm">N°</th><th>Nom</th><th>Fonction</th><th style="width:40mm">Téléphone pendant la sortie</th></tr></thead>
+      <tbody>${acc.length ? acc.map((a,i)=>`<tr><td class="c">${i+1}</td><td>${esc(a.nom)||'—'}</td><td>${esc(a.fonction)||'—'}</td><td>${esc(a.tel)||'—'}</td></tr>`).join('')
+        : `<tr><td colspan="4" class="c">Aucun accompagnateur renseigné</td></tr>`}</tbody>
+    </table>`;
+  const edition = new Date().toLocaleDateString('fr-FR');
+  const lignesInfo = [
+    ['Date', fDate(s.date)],
+    ['Lieu', `${s.lieu?esc(s.lieu):'—'}${s.ville?' – '+esc(s.ville):''}`],
+    ['Adresse', s.adresse?esc(s.adresse):'—'],
+    ['Libération des cours', s.liberation?fH2(s.liberation):'—'],
+    ['Départ du collège', s.depart?fH2(s.depart):'—'],
+    ['Retour au collège', s.retour1?'vers '+fRetour(s):'—'],
+    ['Transport', fTransport(s.transport).replace(/^en /,'').replace(/^./,c=>c.toUpperCase())],
+    ['Repas', s.repas?'Repas tiré du sac (prévu par les familles)':'Non concerné'],
+  ];
+  if(s.infos) lignesInfo.push(['Consignes aux familles', esc(s.infos).replace(/\n/g,'<br>')]);
+  if(s.remarques) lignesInfo.push(['Remarques', esc(s.remarques).replace(/\n/g,'<br>')]);
+  return `<div class="page direction">
+    <div class="dir-head">
+      <div><strong>${esc(etat.etab)||'Collège'}</strong>${etat.etabVille?'<br>'+esc(etat.etabVille):''}<br>Association sportive – UNSS</div>
+      <div style="text-align:right">Document à l'attention de la direction<br>Édité le ${edition}</div>
+    </div>
+    <h3>Sortie AS ${esc(nomAS(s))}</h3>
+    <p class="sub">${esc(s.type)} ${s.niveau?esc(s.niveau)+' ':''}UNSS – ${fDate(s.date)}</p>
+    <table class="info">${lignesInfo.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
+    ${tabAcc}
+    <p class="effectif"><b>Effectif : ${el.length} élève${el.length>1?'s':''}</b>${repartition?' ('+repartition+')':''} – Autorisations rendues : <b>${rendues}/${el.length}</b></p>
+    <table class="eleves">
+      <thead><tr><th class="c" style="width:9mm">N°</th><th>Nom</th><th>Prénom</th><th class="c" style="width:20mm">Classe</th>
+        <th class="c" style="width:24mm">Autorisation</th><th class="c" style="width:18mm">Présent</th></tr></thead>
+      <tbody>${lignes}</tbody>
+    </table>
+    <div class="visas">
+      <div>Professeur(s) responsable(s) :<br><br>Signature :</div>
+      <div>Visa du chef d'établissement :</div>
+    </div>
+  </div>`;
+}
+
+/* ================== Interface ================== */
+function remplirFormulaire(){
+  const s = S();
+  document.querySelectorAll('[data-f]').forEach(inp=>{
+    const k = inp.dataset.f;
+    if(inp.type==='checkbox') inp.checked = !!s[k]; else inp.value = s[k] ?? '';
+  });
+  document.querySelectorAll('[data-g]').forEach(inp=>{ inp.value = etat[inp.dataset.g] || ''; });
+  document.getElementById('rowAutre').style.display = s.as==='__autre' ? '' : 'none';
+  majSelect(); majEleves(); majAcc(); majPicks(); majPicker(); rendre();
+}
+function majAcc(){
+  const s = S();
+  const acc = s.accompagnateurs || (s.accompagnateurs = []);
+  document.getElementById('tbAcc').innerHTML = acc.length ? acc.map(a=>`<tr>
+    <td><input value="${esc(a.nom)}" onchange="modifAcc('${a.id}','nom',this.value)" style="padding:3px 6px"></td>
+    <td><input value="${esc(a.fonction)}" list="dlFonctions" onchange="modifAcc('${a.id}','fonction',this.value)" style="padding:3px 6px"></td>
+    <td><input value="${esc(a.tel)}" onchange="modifAcc('${a.id}','tel',this.value)" style="padding:3px 6px"></td>
+    <td><button class="small danger" onclick="suppAcc('${a.id}')" title="Retirer">✕</button></td>
+  </tr>`).join('') : `<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:12px">Aucun accompagnateur pour l'instant</td></tr>`;
+  const n = s.eleves.length;
+  document.getElementById('statsAcc').textContent = acc.length && n
+    ? `${acc.length} adulte(s) pour ${n} élève(s)` : '';
+}
+function ajouterAcc(){
+  const n = document.getElementById('inAccNom'), f = document.getElementById('inAccFonction'), t = document.getElementById('inAccTel');
+  if(!n.value.trim()){ n.focus(); return; }
+  S().accompagnateurs.push({id:uid(), nom:n.value.trim(), fonction:f.value.trim(), tel:t.value.trim()});
+  memoriserEnseignant(n.value.trim(), f.value.trim(), t.value.trim());
+  n.value=''; f.value=''; t.value=''; n.focus();
+  sauver(); majAcc(); rendre();
+}
+function modifAcc(id,k,v){
+  const a = S().accompagnateurs.find(x=>x.id===id); if(!a) return;
+  a[k] = v.trim(); sauver(); majAcc(); rendre();
+}
+function suppAcc(id){
+  const s = S(); s.accompagnateurs = s.accompagnateurs.filter(x=>x.id!==id);
+  sauver(); majAcc(); rendre();
+}
+function majSelect(){
+  const s = S(), a = act(asDe(s));
+  const bar = document.getElementById('editBar');
+  bar.style.setProperty('--c', a.c);
+  document.getElementById('btnRetourHisto').textContent = `← Historique ${a.label}`;
+  document.getElementById('editTitre').textContent = `${a.ico} ${nomAS(s)} – ${s.date ? fDate(s.date) : 'date à définir'}${s.lieu ? ' – '+s.lieu : ''}`;
+}
+function majEleves(){
+  const s = S();
+  const el = trierEleves(s.eleves);
+  document.getElementById('tbEleves').innerHTML = el.length ? el.map((e,i)=>`<tr>
+    <td>${i+1}</td>
+    <td><input value="${esc(e.nom)}" onchange="modifEleve('${e.id}','nom',this.value)" style="padding:3px 6px"></td>
+    <td><input value="${esc(e.prenom)}" onchange="modifEleve('${e.id}','prenom',this.value)" style="padding:3px 6px"></td>
+    <td><input value="${esc(e.classe)}" list="dlClasses" onchange="modifEleve('${e.id}','classe',this.value)" style="padding:3px 6px;width:80px"></td>
+    <td class="c"><input type="checkbox" ${e.rendue?'checked':''} onchange="modifEleve('${e.id}','rendue',this.checked)"></td>
+    <td><button class="small danger" onclick="suppEleve('${e.id}')" title="Retirer">✕</button></td>
+  </tr>`).join('') : `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:14px">Aucun élève pour l'instant</td></tr>`;
+  const classes = [...new Set(etat.sorties.flatMap(x=>x.eleves.map(e=>e.classe)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+  document.getElementById('dlClasses').innerHTML = classes.map(c=>`<option value="${esc(c)}">`).join('');
+  const rendues = s.eleves.filter(e=>e.rendue).length;
+  document.getElementById('stats').textContent = s.eleves.length
+    ? `${s.eleves.length} élève(s) – ${rendues} autorisation(s) rendue(s) – ${Math.ceil(s.eleves.length/3)} page(s) A4 à imprimer`
+    : '';
+  if(document.getElementById('tbAcc')) majAcc();
+}
+function rendre(){
+  const s = S();
+  document.getElementById('preview').innerHTML = vue==='parents' ? docParents(s) : docDirection(s);
+  document.getElementById('optsParents').style.display = vue==='parents' ? '' : 'none';
+}
+function setVue(v){
+  vue = v;
+  document.getElementById('tabP').classList.toggle('on', v==='parents');
+  document.getElementById('tabD').classList.toggle('on', v==='direction');
+  rendre();
+}
+function imprimer(type){
+  const s = S();
+  type = type || vue;
+  document.getElementById('print-area').innerHTML =
+    type==='both' ? docParents(s) + docDirection(s) : type==='parents' ? docParents(s) : docDirection(s);
+  const ancien = document.title;
+  const base = type==='both' ? 'Autorisations_et_Recap' : type==='parents' ? 'Autorisations' : 'Recap_direction';
+  document.title = `${base}_AS_${nomAS(s).replace(/\s+/g,'_')}_${(s.date||'').replace(/-/g,'')}`;
+  window.print();
+  setTimeout(()=>{ document.title = ancien; }, 500);
+}
+
+/* Saisie formulaire */
+document.querySelectorAll('[data-f]').forEach(inp=>{
+  const ev = (inp.tagName==='SELECT' || inp.type==='checkbox' || inp.type==='date' || inp.type==='time') ? 'change' : 'input';
+  inp.addEventListener(ev, ()=>{
+    const s = S(); const k = inp.dataset.f;
+    s[k] = inp.type==='checkbox' ? inp.checked : inp.value;
+    if(k==='as') document.getElementById('rowAutre').style.display = s.as==='__autre' ? '' : 'none';
+    sauver(); rendre();
+    if(['as','asAutre','date','lieu'].includes(k)) majSelect();
+    if(k==='date') majPicks();
+  });
+});
+document.querySelectorAll('[data-g]').forEach(inp=>{
+  inp.addEventListener('input', ()=>{ etat[inp.dataset.g] = inp.value; sauver(); });
+});
+
+/* Élèves */
+function normNom(n){ return n.trim().toUpperCase(); }
+function normPrenom(p){ return p.trim().toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()); }
+function normClasse(c){ return c.trim(); }
+function ajouterEleve(){
+  const n = document.getElementById('inNom'), p = document.getElementById('inPrenom'), c = document.getElementById('inClasse');
+  if(!n.value.trim() && !p.value.trim()){ n.focus(); return; }
+  const nouv = {id:uid(), nom:normNom(n.value), prenom:normPrenom(p.value), classe:normClasse(c.value), rendue:false};
+  S().eleves.push(nouv);
+  if(document.getElementById('optAjoutEffectif').checked) ajouterAEffectif(asDe(S()), [nouv]);
+  n.value=''; p.value=''; // on garde la classe pour enchaîner
+  n.focus(); sauver(); majEleves(); majSelect(); rendre();
+}
+function modifEleve(id,k,v){
+  const e = S().eleves.find(x=>x.id===id); if(!e) return;
+  e[k] = k==='nom'?normNom(v):k==='prenom'?normPrenom(v):k==='classe'?normClasse(v):v;
+  sauver(); majEleves(); rendre();
+}
+function suppEleve(id){
+  const s = S(); s.eleves = s.eleves.filter(x=>x.id!==id);
+  sauver(); majEleves(); majSelect(); majPickerListes(); rendre();
+}
+function trier(cle){
+  ordreTri = ordreTri.cle===cle ? {cle, sens:-ordreTri.sens} : {cle, sens:1};
+  majEleves(); rendre();
+}
+function collerListe(){
+  const ta = document.getElementById('taColler');
+  const lignes = ta.value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  let n = 0;
+  lignes.forEach(l=>{
+    let parts = l.includes('\t') ? l.split('\t') : l.includes(';') ? l.split(';') : l.split(',');
+    parts = parts.map(x=>x.trim());
+    if(parts.length===1){ const m = parts[0].split(/\s+/); parts = [m[0], m.slice(1).join(' ')]; }
+    const [nom, prenom='', classe=''] = parts;
+    if(/^nom$/i.test(nom)) return; // ligne d'en-tête
+    if(!nom && !prenom) return;
+    S().eleves.push({id:uid(), nom:normNom(nom), prenom:normPrenom(prenom), classe:normClasse(classe), rendue:false});
+    n++;
+  });
+  ta.value=''; sauver(); majEleves(); majSelect(); rendre();
+  toast(`${n} élève(s) ajouté(s)`);
+}
+
+/* Sorties */
+function nouvelleSortie(){
+  const s = sortieVide();
+  if(asCourante && asCourante!=='__autre') s.as = asCourante;
+  if(asCourante==='__autre') s.as = '__autre';
+  const resp = ENS_DEFAUT[s.as];
+  if(resp){
+    const e = enseignants().find(x=>x.nom===resp);
+    s.accompagnateurs = [{id:uid(), nom:resp, fonction:"Professeur d'EPS – responsable", tel:(e && e.tel)||''}];
+  }
+  etat.sorties.push(s); ouvrirApercu(s.id); wizOuvrir();
+  toast('Nouvelle sortie créée');
+}
+function dupliquerSortie(id){
+  const src = etat.sorties.find(x=>x.id===id); if(!src) return;
+  const c = JSON.parse(JSON.stringify(src));
+  c.id = uid(); c.date = '';
+  c.eleves.forEach(e=>{ e.id = uid(); e.rendue = false; });
+  (c.accompagnateurs||[]).forEach(a=>{ a.id = uid(); });
+  etat.sorties.push(c); ouvrirApercu(c.id); wizOuvrir();
+  toast('Sortie dupliquée (date et autorisations remises à zéro)');
+}
+function supprimerSortie(id){
+  const s = etat.sorties.find(x=>x.id===id); if(!s) return;
+  const k = asDe(s);
+  if(!estVide(s) && !confirm(`Supprimer la sortie « ${nomAS(s)} – ${fDateCourte(s.date)} » et sa liste d'élèves ?`)) return;
+  etat.sorties = etat.sorties.filter(x=>x.id!==id);
+  sauver(); afficherHisto(k);
+}
+
+/* Sauvegarde fichier */
+function exporterJSON(){
+  const blob = new Blob([JSON.stringify(etat,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `sauvegarde_sorties_AS_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function importerJSON(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(!Array.isArray(d.sorties)) throw 0;
+      if(!confirm('Remplacer les données actuelles par cette sauvegarde ?')) return;
+      etat = migrer(d);
+      sauver(); afficherAccueil(); toast('Sauvegarde restaurée');
+    }catch(e){ alert('Fichier de sauvegarde non reconnu.'); }
+    input.value='';
+  };
+  r.readAsText(f);
+}
+function toutEffacer(){
+  if(!confirm("Effacer définitivement toutes les sorties et tous les élèves enregistrés dans ce navigateur ?")) return;
+  try{ localStorage.removeItem(CLE); }catch(e){}
+  etat = charger(); afficherAccueil(); toast('Toutes les données ont été effacées');
+}
+
+function toast(msg){
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ================== Carnet de lieux ================== */
+function cleLieu(s){ return ((s.lieu||'')+'|'+(s.ville||'')).trim().toLowerCase(); }
+function lieuxCarnet(){
+  const masques = etat.lieuxMasques || [];
+  const map = new Map();
+  [...etat.sorties].filter(s=>s.id!==etat.courante && s.lieu)
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''))
+    .forEach(s=>{
+      const k = cleLieu(s);
+      if(!masques.includes(k) && !map.has(k)) map.set(k,{k, article:s.article||'au', lieu:s.lieu, adresse:s.adresse||'', ville:s.ville||''});
+    });
+  return [...map.values()].sort((a,b)=>a.lieu.localeCompare(b.lieu,'fr'));
+}
+function htmlCarnet(){
+  const l = lieuxCarnet();
+  if(!l.length) return '';
+  return `<p class="picks-titre">📍 Lieux déjà utilisés – touche pour remplir :</p>` + l.map((x,i)=>
+    `<span class="pick"><button onclick="appliquerLieu(${i})">${esc(x.lieu)}${x.ville?` <small>${esc(x.ville)}</small>`:''}</button><button class="x" title="Retirer du carnet" onclick="masquerLieu(${i})">✕</button></span>`).join('');
+}
+function appliquerLieu(i){
+  const x = lieuxCarnet()[i]; if(!x) return;
+  Object.assign(S(), {article:x.article, lieu:x.lieu, adresse:x.adresse, ville:x.ville});
+  sauver(); rafraichir(); toast(`Lieu rempli : ${x.lieu}`);
+}
+function masquerLieu(i){
+  const x = lieuxCarnet()[i]; if(!x) return;
+  (etat.lieuxMasques ||= []).push(x.k);
+  sauver(); rafraichir();
+}
+
+/* ================== Horaires types ================== */
+function modelesHoraires(){
+  if(!Array.isArray(etat.horaires)) etat.horaires = [{id:'h-mer', nom:'Mercredi UNSS', liberation:'12:00', depart:'12:20', retour1:'17:00', retour2:'17:30'}];
+  return etat.horaires;
+}
+function resumeHoraire(h){
+  return `${h.liberation?'cours '+fH2(h.liberation)+' · ':''}départ ${fH2(h.depart)} · retour ${h.retour1?fH(h.retour1)+(h.retour2?'-'+fH(h.retour2):''):'…'}`;
+}
+function htmlHoraires(){
+  const l = modelesHoraires();
+  if(!l.length) return '';
+  return `<p class="picks-titre">⏱ Horaires types – touche pour remplir :</p>` + l.map(h=>
+    `<span class="pick"><button onclick="appliquerHoraire('${h.id}')"><b>${esc(h.nom)}</b> <small>${resumeHoraire(h)}</small></button><button class="x" title="Supprimer ce modèle" onclick="supprimerHoraire('${h.id}')">✕</button></span>`).join('');
+}
+function appliquerHoraire(id){
+  const h = modelesHoraires().find(x=>x.id===id); if(!h) return;
+  Object.assign(S(), {liberation:h.liberation, depart:h.depart, retour1:h.retour1, retour2:h.retour2});
+  sauver(); rafraichir(); toast(`Horaires « ${h.nom} » appliqués`);
+}
+function enregistrerHoraire(){
+  const s = S();
+  if(!s.depart && !s.retour1){ toast("Renseigne d'abord au moins le départ et le retour"); return; }
+  const nom = prompt('Nom de ce modèle d\'horaires (ex. « Mercredi UNSS », « Journée entière ») :', 'Mercredi UNSS');
+  if(!nom || !nom.trim()) return;
+  const l = modelesHoraires();
+  const exist = l.find(h=>h.nom.toLowerCase()===nom.trim().toLowerCase());
+  const val = {nom:nom.trim(), liberation:s.liberation||'', depart:s.depart||'', retour1:s.retour1||'', retour2:s.retour2||''};
+  if(exist) Object.assign(exist, val); else l.push({id:uid(), ...val});
+  sauver(); rafraichir(); toast(`Modèle « ${nom.trim()} » enregistré`);
+}
+function supprimerHoraire(id){
+  const h = modelesHoraires().find(x=>x.id===id); if(!h) return;
+  if(!confirm(`Supprimer le modèle d'horaires « ${h.nom} » ?`)) return;
+  etat.horaires = etat.horaires.filter(x=>x.id!==id);
+  sauver(); rafraichir();
+}
+function htmlMercredis(){
+  const s = S();
+  return `<p class="picks-titre">📅 Prochains mercredis – touche pour choisir :</p>` + prochainsMercredis(6).map(d=>
+    `<span class="pick ${s.date===d?'on':''}"><button onclick="choisirDate('${d}')">${
+      new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</button></span>`).join('');
+}
+function choisirDate(d){ S().date = d; sauver(); remplirFormulaire(); }
+function majPicks(){
+  document.getElementById('mercredisForm').innerHTML = htmlMercredis();
+  document.getElementById('carnetForm').innerHTML = htmlCarnet();
+  document.getElementById('horairesForm').innerHTML = htmlHoraires();
+}
+function rafraichir(){
+  if(document.getElementById('wiz').classList.contains('open')) wizRendre();
+  else remplirFormulaire();
+}
+
+/* ================== Assistant pas à pas ================== */
+let wizEtape = 0;
+const WIZ = [
+  {titre:"Quel événement ?", aide:"Type et niveau de la rencontre UNSS.", corps:()=>{
+    const s = S();
+    return (s.as==='__autre' ? `<label>Nom de l'AS</label><input data-w="asAutre" value="${esc(s.asAutre)}" placeholder="ex. Badminton">` : '')
+      + `<label>Type</label><div class="opts-grid">${['Compétition','Rencontre'].map(v=>optBtn('type',v,v)).join('')}</div>
+      <label>Niveau</label><div class="opts-grid">${[['district','District'],['départementale','Départementale'],['académique','Académique'],['inter-établissements','Inter-établissements'],['régionale','Régionale'],['','Aucun']].map(([v,l])=>optBtn('niveau',v,l)).join('')}</div>`;
+  }},
+  {titre:"Quelle date ?", aide:"Touche un mercredi proposé ou choisis une autre date.", corps:()=>{
+    const s = S();
+    return `<div class="opts-grid">${prochainsMercredis(6).map(d=>optBtn('date',d,
+      new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))).join('')}</div>
+      <label>Autre date</label><input type="date" data-w="date" value="${esc(s.date)}">`;
+  }},
+  {titre:"Où ?", aide:"Choisis un lieu déjà utilisé ou saisis-en un nouveau : il sera proposé la prochaine fois.", corps:()=>{
+    const s = S();
+    return `<div class="picks-zone">${htmlCarnet()}</div>
+      <label>Lieu (gymnase, stade…)</label>
+      <div style="display:grid;grid-template-columns:90px 1fr;gap:8px">
+        <select data-w="article">${["au","à la","à l'","aux","à"].map(a=>`<option ${a===s.article?'selected':''}>${a}</option>`).join('')}</select>
+        <input data-w="lieu" value="${esc(s.lieu)}" placeholder="Gymnase de la Butte Verte">
+      </div>
+      <label>Adresse</label><input data-w="adresse" value="${esc(s.adresse)}" placeholder="5 boulevard du Champy-Richardets" autocomplete="street-address">
+      <label>Ville</label><input data-w="ville" value="${esc(s.ville)}" placeholder="Noisy-le-Grand">`;
+  }},
+  {titre:"Horaires", aide:"Un modèle remplit tout d'un coup ; tu peux ensuite ajuster.", corps:()=>{
+    const s = S();
+    return `<div class="picks-zone">${htmlHoraires()}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label>Libérés de cours à</label><input type="time" data-w="liberation" value="${esc(s.liberation)}"></div>
+        <div><label>Départ du collège</label><input type="time" data-w="depart" value="${esc(s.depart)}"></div>
+        <div><label>Retour vers</label><input type="time" data-w="retour1" value="${esc(s.retour1)}"></div>
+        <div><label>… jusqu'à (facultatif)</label><input type="time" data-w="retour2" value="${esc(s.retour2)}"></div>
+      </div>
+      <div><button class="small" onclick="enregistrerHoraire()">💾 Enregistrer ces horaires comme modèle</button></div>`;
+  }},
+  {titre:"Organisation", aide:"Transport, repas et consignes pour les familles.", corps:()=>{
+    const s = S();
+    return `<label>Transport</label><div class="opts-grid">${[['bus','Bus'],['car','Car'],['minibus','Minibus'],['tc','Transports en commun'],['pied','À pied']].map(([v,l])=>optBtn('transport',v,l)).join('')}</div>
+      <label>Prévoir un repas pour le midi ?</label><div class="opts-grid">${optBtn('repas',true,'Oui')}${optBtn('repas',false,'Non')}</div>
+      <label>Consignes complémentaires (facultatif)</label><textarea data-w="infos" rows="3" placeholder="ex. Prévoir la tenue de compétition et une gourde.">${esc(s.infos)}</textarea>`;
+  }},
+  {titre:"Qui encadre ?", aide:"Touche les accompagnateurs de la sortie. Tu peux ajouter un enseignant ou un adulte.", corps:()=>{
+    const s = S(), a = act(asDe(s));
+    const choisis = new Set((s.accompagnateurs||[]).map(x=>x.nom.toLowerCase()));
+    const tous = [...enseignants()];
+    (s.accompagnateurs||[]).forEach(x=>{ if(!tous.some(e=>e.nom.toLowerCase()===x.nom.toLowerCase())) tous.push(x); });
+    return `<div class="picker" style="--c:${a.c};--t:${a.t}"><div class="pk-list">${tous.map(e=>
+      `<button class="pk ${choisis.has(e.nom.toLowerCase())?'sel':''}" onclick="basculerAcc('${encodeURIComponent(e.nom).replace(/'/g,'%27')}')">${esc(e.nom)}</button>`).join('')}</div></div>
+      <p class="picks-titre" style="margin-top:8px">➕ Ajouter un enseignant ou un adulte :</p>
+      <input id="wAccNom" placeholder="Nom (ex. M. DURAND)" onkeydown="if(event.key==='Enter')wizAjoutAcc()">
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px">
+        <input id="wAccFonction" placeholder="Fonction" list="dlFonctions" onkeydown="if(event.key==='Enter')wizAjoutAcc()">
+        <input id="wAccTel" placeholder="Téléphone" onkeydown="if(event.key==='Enter')wizAjoutAcc()">
+        <button onclick="wizAjoutAcc()">Ajouter</button>
+      </div>`;
+  }},
+  {titre:"Quels élèves ?", aide:"Touche les élèves qui participent. Tu peux aussi en ajouter un à la main.", corps:()=>{
+    return htmlPicker() + `
+      <p class="picks-titre" style="margin-top:6px">✍️ Ajouter un élève à la main (il sera aussi gardé dans l'effectif) :</p>
+      <input id="wNom" placeholder="NOM" onkeydown="if(event.key==='Enter')wizAjoutEleve()">
+      <div style="display:grid;grid-template-columns:1fr 110px auto;gap:8px">
+        <input id="wPrenom" placeholder="Prénom" onkeydown="if(event.key==='Enter')wizAjoutEleve()">
+        <input id="wClasse" placeholder="Classe" list="dlClasses" onkeydown="if(event.key==='Enter')wizAjoutEleve()">
+        <button onclick="wizAjoutEleve()">Ajouter</button>
+      </div>`;
+  }},
+  {titre:"Récapitulatif", aide:"Vérifie avant d'imprimer.", corps:()=>{
+    const s = S();
+    const L = [
+      ['Événement', `${esc(s.type)} ${esc(s.niveau||'')} – ${esc(nomAS(s))}`, 0],
+      ['Date', s.date ? fDate(s.date) : '<i>à compléter</i>', 1],
+      ['Lieu', s.lieu ? `${esc(s.lieu)}${s.adresse?', '+esc(s.adresse):''}${s.ville?' – '+esc(s.ville):''}` : '<i>à compléter</i>', 2],
+      ['Horaires', `${s.liberation?'Cours '+fH2(s.liberation)+'<br>':''}Départ ${fH2(s.depart)}<br>Retour vers ${fRetour(s)}`, 3],
+      ['Organisation', `${fTransport(s.transport).replace(/^./,c=>c.toUpperCase())}${s.repas?'<br>Repas à prévoir':''}${s.infos?'<br>'+esc(s.infos):''}`, 4],
+      ['Encadrement', (s.accompagnateurs||[]).length ? s.accompagnateurs.map(x=>esc(x.nom)).join(', ') : '<i>aucun</i>', 5],
+      ['Élèves', s.eleves.length ? `${s.eleves.length} élève${s.eleves.length>1?'s':''}<br><small>${trierEleves(s.eleves).map(e=>esc(e.prenom+' '+e.nom)).join(', ')}</small>` : '<i>aucun</i>', 6],
+    ];
+    return `<table class="recap">${L.map(([k,v,i])=>`<tr><td>${k}</td><td>${v}</td><td><a onclick="wizAller(${i})">Modifier</a></td></tr>`).join('')}</table>`;
+  }},
+];
+function optBtn(k, v, label){
+  const on = S()[k]===v || (k==='repas' && !!S()[k]===v);
+  return `<button class="opt ${on?'on':''}" onclick='wizSet(${JSON.stringify(k)},${JSON.stringify(v)})'>${esc(label)}</button>`;
+}
+function prochainsMercredis(n){
+  const res = [], d = new Date(); d.setHours(12,0,0,0);
+  d.setDate(d.getDate()+1);
+  while(d.getDay()!==3) d.setDate(d.getDate()+1);
+  for(let i=0;i<n;i++){ res.push(d.toISOString().slice(0,10)); d.setDate(d.getDate()+7); }
+  return res;
+}
+function wizOuvrir(etape){ wizEtape = Number.isInteger(etape) ? etape : 0; document.getElementById('wiz').classList.add('open'); document.body.style.overflow='hidden'; wizRendre(); }
+function wizFermer(vers){
+  wizValiderSaisies();
+  document.getElementById('wiz').classList.remove('open'); document.body.style.overflow='';
+  if(vers==='formulaire') ouvrirSortie(S().id);
+  else if(vers==='apercu' || document.getElementById('vueApercu').style.display!=='none'){ if(vers==='apercu') apDoc='parents'; ouvrirApercu(S().id); }
+  else remplirFormulaire();
+}
+function wizAller(i){ wizValiderSaisies(); wizEtape = Math.max(0, Math.min(WIZ.length-1, i)); wizRendre(); document.getElementById('wizBox').scrollTop = 0; }
+function wizSet(k, v){
+  S()[k] = v; sauver();
+  const auto = (k==='date' || k==='transport'); // choix unique : on avance tout seul
+  if(auto && wizEtape < WIZ.length-1 && k==='date') wizAller(wizEtape+1); else wizRendre();
+}
+function wizRendre(){
+  const s = S(), a = act(asDe(s)), e = WIZ[wizEtape];
+  const box = document.getElementById('wizBox');
+  box.style.setProperty('--c', a.c); box.style.setProperty('--t', a.t);
+  const dernier = wizEtape === WIZ.length-1;
+  box.innerHTML = `
+    <div class="wiz-top"><span class="etape">${a.ico} ${esc(nomAS(s))} · Étape ${wizEtape+1} / ${WIZ.length}</span>
+      <span class="btns"><button class="small" onclick="wizFermer('formulaire')" title="Ouvrir la page avec toutes les informations">📝 Toutes les infos</button><button class="small" onclick="wizFermer()" title="Fermer">✕</button></span></div>
+    <div class="wiz-prog"><div style="width:${(wizEtape+1)/WIZ.length*100}%"></div></div>
+    <h3>${e.titre}</h3><p class="aide">${e.aide}</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${e.corps()}</div>
+    <div class="wiz-nav">
+      <button onclick="wizAller(${wizEtape-1})" ${wizEtape===0?'disabled style="opacity:.4"':''}>← Retour</button>
+      <button class="go" onclick="${dernier?"wizFermer('apercu')":`wizAller(${wizEtape+1})`}">${dernier?'✓ Voir l\'aperçu et imprimer':'Suivant →'}</button>
+    </div>`;
+  majPickerListes();
+  box.querySelectorAll('[data-w]').forEach(inp=>{
+    const ev = (inp.tagName==='SELECT' || inp.type==='date' || inp.type==='time') ? 'change' : 'input';
+    inp.addEventListener(ev, ()=>{ S()[inp.dataset.w] = inp.value; sauver(); });
+  });
+}
+document.addEventListener('keydown', ev=>{
+  if(!document.getElementById('wiz').classList.contains('open')) return;
+  if(ev.key==='Escape') wizFermer();
+});
+
+/* ================== Effectif de l'AS (liste importée) ================== */
+function cleEl(e){ return [e.nom,e.prenom,e.classe].map(x=>(x||'').trim().toLowerCase()).join('|'); }
+function effectif(k){
+  etat.effectifs ||= {};
+  return etat.effectifs[k] ||= [];
+}
+function triEffectif(l){
+  return [...l].sort((a,b)=>(a.classe||'').localeCompare(b.classe||'','fr',{numeric:true}) || a.nom.localeCompare(b.nom,'fr') || a.prenom.localeCompare(b.prenom,'fr'));
+}
+/* Lecture d'une liste : CSV, copier-coller Pronote ou tableur */
+function lireListe(texte){
+  const lignes = texte.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lignes.length) return [];
+  const sep = l => l.includes('\t') ? '\t' : (l.split(';').length >= l.split(',').length ? ';' : ',');
+  const decoupe = l => l.split(sep(lignes[0])).map(x=>x.trim().replace(/^"(.*)"$/,'$1').trim());
+  const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  let iNom=0, iPrenom=1, iClasse=2, iComplet=-1, debut=0;
+  const tete = decoupe(lignes[0]).map(sansAccent);
+  if(tete.some(h=>/^(nom|eleve|eleves|prenom|classe)/.test(h))){
+    debut = 1;
+    iNom = tete.findIndex(h=>/^nom/.test(h) && !/prenom/.test(h));
+    iPrenom = tete.findIndex(h=>/^prenom/.test(h));
+    iClasse = tete.findIndex(h=>/^classe|^division/.test(h));
+    if(iNom<0 && iPrenom<0) iComplet = tete.findIndex(h=>/^eleve/.test(h));
+  }
+  const res = [];
+  for(const l of lignes.slice(debut)){
+    let c = decoupe(l), nom='', prenom='', classe='';
+    if(iComplet>=0 || (c.length===1)){
+      // « DUPONT Léa » : les mots en majuscules forment le nom
+      const mots = (c[iComplet>=0?iComplet:0]||'').split(/\s+/);
+      const nomMots = []; while(mots.length>1 && mots[0]===mots[0].toUpperCase()) nomMots.push(mots.shift());
+      nom = nomMots.join(' ') || mots.shift() || ''; prenom = mots.join(' ');
+      classe = iClasse>=0 ? (c[iClasse]||'') : (c[1]||'');
+    } else {
+      nom = c[iNom>=0?iNom:0]||''; prenom = c[iPrenom>=0?iPrenom:1]||''; classe = iClasse>=0 ? (c[iClasse]||'') : (c[2]||'');
+    }
+    if(!nom && !prenom) continue;
+    res.push({nom:normNom(nom), prenom:normPrenom(prenom), classe:normClasse(classe)});
+  }
+  return res;
+}
+function ajouterAEffectif(k, liste){
+  const eff = effectif(k), cles = new Set(eff.map(cleEl));
+  let n = 0;
+  liste.forEach(e=>{ const c = cleEl(e); if(!cles.has(c)){ eff.push({id:uid(), nom:e.nom, prenom:e.prenom, classe:e.classe}); cles.add(c); n++; } });
+  sauver();
+  return n;
+}
+function importerFichierEffectif(input){
+  const f = input.files[0]; if(!f) return;
+  const k = asCourante;
+  const lire = (enc, suite) => { const r = new FileReader(); r.onload = ()=>suite(r.result); r.readAsText(f, enc); };
+  lire('UTF-8', txt=>{
+    const fin = txt2=>{
+      const n = ajouterAEffectif(k, lireListe(txt2));
+      input.value=''; afficherHisto(k, true);
+      toast(n ? `${n} élève(s) ajouté(s) à l'effectif` : 'Aucun nouvel élève trouvé dans ce fichier');
+    };
+    if(txt.includes('\uFFFD')) lire('windows-1252', fin); else fin(txt); // exports Excel / Pronote en ANSI
+  });
+}
+function collerEffectif(){
+  const ta = document.getElementById('taEffectif');
+  const n = ajouterAEffectif(asCourante, lireListe(ta.value));
+  ta.value=''; afficherHisto(asCourante, true);
+  toast(`${n} élève(s) ajouté(s) à l'effectif`);
+}
+function ajouterEffectifMain(){
+  const n = document.getElementById('effNom'), p = document.getElementById('effPrenom'), c = document.getElementById('effClasse');
+  if(!n.value.trim() && !p.value.trim()){ n.focus(); return; }
+  ajouterAEffectif(asCourante, [{nom:normNom(n.value), prenom:normPrenom(p.value), classe:normClasse(c.value)}]);
+  afficherHisto(asCourante, true, true);
+}
+function retirerEffectif(id){
+  etat.effectifs[asCourante] = effectif(asCourante).filter(e=>e.id!==id);
+  sauver(); afficherHisto(asCourante, true);
+}
+function viderEffectif(){
+  if(!confirm("Vider tout l'effectif de cette AS ? (les sorties déjà créées gardent leurs élèves)")) return;
+  etat.effectifs[asCourante] = []; sauver(); afficherHisto(asCourante, true);
+}
+function htmlEffectifZone(k, ouvert){
+  const a = act(k), eff = triEffectif(effectif(k));
+  let parClasse = '';
+  let cl = null;
+  eff.forEach(e=>{
+    if(e.classe!==cl){ if(cl!==null) parClasse += '</div>'; cl = e.classe; parClasse += `<div class="pk-classe">${esc(cl||'Sans classe')}</div><div class="pk-list">`; }
+    parClasse += `<span class="pk">${esc(e.prenom)} ${esc(e.nom)}<span class="x" title="Retirer de l'effectif" onclick="retirerEffectif('${e.id}')">✕</span></span>`;
+  });
+  if(eff.length) parClasse += '</div>';
+  return `<details class="eff-card" style="--c:${a.c}" ${ouvert || !eff.length ? 'open' : ''}>
+    <summary>👥 Effectif de l'AS ${a.label} – ${eff.length} élève${eff.length>1?'s':''}</summary>
+    <div class="eff-body">
+      <p class="hint" style="margin:0">Importe une fois la liste des élèves de l'AS : pour chaque sortie, il suffira ensuite de toucher les noms concernés.</p>
+      <div class="eff-import">
+        <button class="primary" onclick="document.getElementById('fEffectif').click()">📄 Importer un fichier CSV</button>
+        <input type="file" id="fEffectif" accept=".csv,.txt,text/csv,text/plain" style="display:none" onchange="importerFichierEffectif(this)">
+        <span class="hint" style="margin:0">Colonnes : Nom ; Prénom ; Classe (export Pronote ou tableur accepté)</span>
+      </div>
+      <details><summary>…ou coller une liste</summary>
+        <textarea id="taEffectif" rows="4" placeholder="DUPONT;Léa;4A&#10;MARTIN;Lucas;3C"></textarea>
+        <div style="margin-top:6px"><button onclick="collerEffectif()">Ajouter ces lignes</button></div>
+      </details>
+      <div class="addline" style="margin:0">
+        <input id="effNom" placeholder="NOM" onkeydown="if(event.key==='Enter')ajouterEffectifMain()">
+        <input id="effPrenom" placeholder="Prénom" onkeydown="if(event.key==='Enter')ajouterEffectifMain()">
+        <input id="effClasse" placeholder="Classe" list="dlClasses" onkeydown="if(event.key==='Enter')ajouterEffectifMain()">
+        <button onclick="ajouterEffectifMain()">Ajouter</button>
+      </div>
+      ${eff.length ? `<div>${parClasse}</div><div><button class="small danger" onclick="viderEffectif()">Vider l'effectif</button></div>` : ''}
+    </div>
+  </details>`;
+}
+
+/* ===== Sélection des élèves d'une sortie au toucher ===== */
+let filtrePick = '';
+function htmlPicker(){
+  const s = S(), k = asDe(s), a = act(k), eff = triEffectif(effectif(k));
+  if(!eff.length) return `<p class="hint" style="margin:0 0 8px">💡 Astuce : importe l'effectif de l'AS ${esc(a.label)} (depuis l'historique de l'activité) pour sélectionner les élèves d'un simple toucher.</p>`;
+  return `<div class="picker" style="--c:${a.c};--t:${a.t}">
+    <div class="picker-top">
+      <span class="picker-count" data-pk-count></span>
+      <input type="search" placeholder="🔎 Rechercher un élève…" value="${esc(filtrePick)}" oninput="filtrePick=this.value; majPickerListes()">
+    </div>
+    <div data-pk-list></div>
+  </div>`;
+}
+function listePickerHtml(){
+  const s = S(), eff = triEffectif(effectif(asDe(s)));
+  const choisis = new Set(s.eleves.map(cleEl));
+  const f = filtrePick.trim().toLowerCase();
+  const vis = eff.filter(e=>!f || `${e.prenom} ${e.nom} ${e.classe}`.toLowerCase().includes(f));
+  const classes = [...new Set(vis.map(e=>e.classe))];
+  return classes.map(c=>{
+    const el = vis.filter(e=>e.classe===c);
+    const tous = el.every(e=>choisis.has(cleEl(e)));
+    return `<div class="pk-classe">${esc(c||'Sans classe')}
+        <button class="small" onclick="basculerClasse('${encodeURIComponent(c)}')">${tous?'Tout retirer':'Tout sélectionner'}</button></div>
+      <div class="pk-list">${el.map(e=>`<button class="pk ${choisis.has(cleEl(e))?'sel':''}" onclick="basculerEleve('${e.id}')">${esc(e.prenom)} ${esc(e.nom)}</button>`).join('')}</div>`;
+  }).join('') || '<p class="hint">Aucun élève ne correspond à la recherche.</p>';
+}
+function majPickerListes(){
+  const s = S();
+  document.querySelectorAll('[data-pk-list]').forEach(d=>d.innerHTML = listePickerHtml());
+  const eff = effectif(asDe(s)), cles = new Set(eff.map(cleEl));
+  const n = s.eleves.filter(e=>cles.has(cleEl(e))).length;
+  document.querySelectorAll('[data-pk-count]').forEach(d=>d.textContent = `${n} / ${eff.length} sélectionné${n>1?'s':''}`);
+}
+function majPicker(){
+  const z = document.getElementById('pickerForm');
+  if(z) z.innerHTML = htmlPicker();
+  majPickerListes();
+}
+function basculer(liste, ajouter){
+  const s = S();
+  liste.forEach(e=>{
+    const c = cleEl(e), i = s.eleves.findIndex(x=>cleEl(x)===c);
+    if(ajouter && i<0) s.eleves.push({id:uid(), nom:e.nom, prenom:e.prenom, classe:e.classe, rendue:false});
+    if(!ajouter && i>=0) s.eleves.splice(i,1);
+  });
+  sauver(); majPickerListes();
+  if(!document.getElementById('wiz').classList.contains('open')){ majEleves(); majSelect(); rendre(); }
+}
+function basculerEleve(id){
+  const e = effectif(asDe(S())).find(x=>x.id===id); if(!e) return;
+  basculer([e], !S().eleves.some(x=>cleEl(x)===cleEl(e)));
+}
+function basculerClasse(cEnc){
+  const c = decodeURIComponent(cEnc), s = S();
+  const el = effectif(asDe(s)).filter(e=>e.classe===c);
+  const choisis = new Set(s.eleves.map(cleEl));
+  basculer(el, !el.every(e=>choisis.has(cleEl(e))));
+}
+function wizAjoutEleve(sansRendu){
+  const n = document.getElementById('wNom'), p = document.getElementById('wPrenom'), c = document.getElementById('wClasse');
+  if(!n || (!n.value.trim() && !p.value.trim())){ if(n && sansRendu!==true) n.focus(); return false; }
+  const e = {nom:normNom(n.value), prenom:normPrenom(p.value), classe:normClasse(c.value)};
+  ajouterAEffectif(asDe(S()), [e]);
+  basculer([e], true);
+  n.value=''; p.value='';
+  if(sansRendu!==true){ wizRendre(); setTimeout(()=>document.getElementById('wNom')?.focus(), 50); }
+  return true;
+}
+function wizAjoutAcc(sansRendu){
+  const n = document.getElementById('wAccNom'), f = document.getElementById('wAccFonction'), t = document.getElementById('wAccTel');
+  if(!n || !n.value.trim()){ if(n && sansRendu!==true) n.focus(); return false; }
+  const nom = n.value.trim();
+  memoriserEnseignant(nom, f.value.trim(), t.value.trim());
+  const s = S();
+  if(!s.accompagnateurs.some(x=>x.nom.toLowerCase()===nom.toLowerCase()))
+    s.accompagnateurs.push({id:uid(), nom, fonction:f.value.trim(), tel:t.value.trim()});
+  n.value=''; sauver();
+  if(sansRendu!==true){ wizRendre(); setTimeout(()=>document.getElementById('wAccNom')?.focus(), 50); }
+  return true;
+}
+function basculerAcc(nomEnc){
+  const nom = decodeURIComponent(nomEnc), s = S();
+  const i = s.accompagnateurs.findIndex(x=>x.nom.toLowerCase()===nom.toLowerCase());
+  if(i>=0) s.accompagnateurs.splice(i,1);
+  else {
+    const e = enseignants().find(x=>x.nom===nom) || {};
+    s.accompagnateurs.push({id:uid(), nom, fonction: s.accompagnateurs.length ? (e.fonction||"Professeur d'EPS") : "Professeur d'EPS – responsable", tel:e.tel||''});
+  }
+  sauver(); wizRendre();
+}
+/* Ce qui est tapé dans les petits formulaires est validé en changeant d'étape */
+function wizValiderSaisies(){ wizAjoutEleve(true); wizAjoutAcc(true); }
+
+afficherAccueil();
+</script>
+</body>
+</html>
