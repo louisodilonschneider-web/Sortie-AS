@@ -12,7 +12,7 @@ Application web pour préparer les sorties de l'Association Sportive (UNSS) : **
 - Effectif de chaque AS importé une fois (fichier CSV, export Pronote ou tableur), puis sélection des élèves d'un toucher pour chaque sortie ; ajout manuel toujours possible
 - Suivi des autorisations rendues
 - Accompagnateurs (nom, fonction, téléphone)
-- **Impression A4** : 3 autorisations parentales par page à découper, récapitulatif pour la direction, ou les deux à la suite
+- **Impression A4** : 3 autorisations parentales par page à découper, récapitulatif pour la direction (prêt pour le recto-verso s'il fait plusieurs pages : marges, numéros de page, en-tête répété), ou les deux à la suite
 
 ## RGPD
 Aucune donnée n'est envoyée sur internet : tout reste dans le navigateur de l'appareil utilisé.

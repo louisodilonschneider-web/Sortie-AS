@@ -191,13 +191,24 @@
 
   #print-area{display:none}
   @page{size:A4;margin:0}
+  /* Récapitulatif direction : vraies marges sur chaque page (recto-verso), numéro de page en bas */
+  @page recap{size:A4;margin:12mm 12mm 15mm;
+    @bottom-center{content:"Récapitulatif direction – page " counter(page) " / " counter(pages);font:9pt Arial,sans-serif;color:#000}}
+  /* ===== Fenêtre de consignes avant impression ===== */
+  #modal{position:fixed;inset:0;background:rgba(20,24,35,.55);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+  #modal.open{display:flex}
+  .modal-box{background:#fff;border-radius:16px;width:min(520px,100%);padding:22px;display:flex;flex-direction:column;gap:12px}
+  .modal-box h3{margin:0;font-size:19px}
+  .modal-box ol{margin:0;padding-left:20px;line-height:1.6}
+  .modal-box .duplex{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:10px 12px;font-size:14px}
+  .modal-box .wiz-nav button.go{background:var(--accent);border-color:var(--accent);color:#fff}
   @media print{
     body{background:#fff}
-    header.top,main,.vue,.toast,#wiz{display:none!important}
+    header.top,main,.vue,.toast,#wiz,#modal{display:none!important}
     #print-area{display:block}
     .page{box-shadow:none;margin:0;break-after:page}
     .page:last-child{break-after:auto}
-    .page.direction{padding:12mm 12mm}
+    .page.direction{page:recap;padding:0;width:auto}
     table.eleves thead{display:table-header-group}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
@@ -246,8 +257,8 @@
       <h2>Imprimer</h2>
       <div class="ap-btns">
         <button class="ap-btn" onclick="imprimer('parents')">🖨 Autorisations parents<small id="apNbPages"></small></button>
-        <button class="ap-btn" onclick="imprimer('direction')">🖨 Récapitulatif direction<small>1 document</small></button>
-        <button class="ap-btn go" onclick="imprimer('both')">🖨 Les deux à la suite<small>parents + direction</small></button>
+        <button class="ap-btn" onclick="imprimer('direction')">🖨 Récapitulatif direction<small id="apNbRecap"></small></button>
+        <button class="ap-btn go" onclick="imprimer('both')">🖨 Les deux à la suite<small>parents puis direction</small></button>
       </div>
       <p class="hint">Fenêtre d'impression : format A4, puis « Enregistrer au format PDF » si tu veux un fichier.</p>
     </div>
@@ -415,6 +426,7 @@
 
 <div id="print-area"></div>
 <div id="wiz" role="dialog" aria-modal="true"><div class="wiz-box" id="wizBox"></div></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="modal-box" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -585,7 +597,9 @@ function rendreApercu(){
   document.getElementById('apResume').innerHTML = `<h2>L'événement</h2><table class="ap-resume">${L.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
   const tmp = document.createElement('div'); tmp.innerHTML = docParents(s);
   const p = tmp.querySelectorAll('.page').length;
-  document.getElementById('apNbPages').textContent = `${p} page${p>1?'s':''} A4`;
+  document.getElementById('apNbPages').textContent = `${p} page${p>1?'s':''} A4 · recto seul`;
+  const r2 = pagesRecap(s);
+  document.getElementById('apNbRecap').textContent = r2>1 ? `${r2} pages · recto-verso` : '1 page';
   document.getElementById('apTabP').classList.toggle('on', apDoc==='parents');
   document.getElementById('apTabD').classList.toggle('on', apDoc==='direction');
   document.getElementById('apPreview').innerHTML = apDoc==='parents' ? docParents(s) : docDirection(s);
@@ -794,16 +808,64 @@ function setVue(v){
   document.getElementById('tabD').classList.toggle('on', v==='direction');
   rendre();
 }
-function imprimer(type){
+/* Nombre de pages A4 du récapitulatif direction (mesuré hors écran) */
+function pagesRecap(s){
+  const d = document.createElement('div');
+  d.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden';
+  d.innerHTML = docDirection(s);
+  const pg = d.firstElementChild; pg.style.padding = '0'; pg.style.width = '186mm';
+  document.body.appendChild(d);
+  const h = pg.scrollHeight; d.remove();
+  const utile = (297-12-15) * 96 / 25.4;            // hauteur imprimable d'une page en px
+  return Math.max(1, Math.ceil(h / (utile*0.97)));  // petite marge pour les lignes non coupées
+}
+function lancerImpression(type){
   const s = S();
-  type = type || vue;
-  document.getElementById('print-area').innerHTML =
-    type==='both' ? docParents(s) + docDirection(s) : type==='parents' ? docParents(s) : docDirection(s);
+  document.getElementById('print-area').innerHTML = type==='parents' ? docParents(s) : docDirection(s);
   const ancien = document.title;
-  const base = type==='both' ? 'Autorisations_et_Recap' : type==='parents' ? 'Autorisations' : 'Recap_direction';
+  const base = type==='parents' ? 'Autorisations' : 'Recap_direction';
   document.title = `${base}_AS_${nomAS(s).replace(/\s+/g,'_')}_${(s.date||'').replace(/-/g,'')}`;
   window.print();
   setTimeout(()=>{ document.title = ancien; }, 500);
+}
+function fermerModal(){ document.getElementById('modal').classList.remove('open'); }
+function consigneRectoVerso(n){
+  return `<div class="duplex"><b>📄 Le récapitulatif fait ${n} pages : imprime-le en recto-verso.</b>
+    <ol>
+      <li>Dans la fenêtre d'impression, ouvre <b>Plus de paramètres</b> (Chrome, Edge) ou les options de l'imprimante (Mac : menu <b>Disposition</b>).</li>
+      <li>Coche <b>Recto verso</b>, reliure <b>bord long</b>.</li>
+    </ol>
+    Le navigateur garde souvent ce réglage pour les impressions suivantes. Chaque page porte son numéro et l'en-tête du tableau est répété.</div>`;
+}
+function imprimer(type){
+  const s = S();
+  type = type || vue;
+  if(type==='parents'){ lancerImpression('parents'); return; }
+  const n = pagesRecap(s);
+  const box = document.getElementById('modalBox');
+  if(type==='direction'){
+    if(n<=1){ lancerImpression('direction'); return; }
+    box.innerHTML = `<h3>Récapitulatif direction</h3>${consigneRectoVerso(n)}
+      <div class="wiz-nav"><button onclick="fermerModal()">Annuler</button>
+      <button class="go" onclick="fermerModal();lancerImpression('direction')">🖨 Ouvrir l'impression</button></div>`;
+    document.getElementById('modal').classList.add('open');
+    return;
+  }
+  // Les deux : deux impressions séparées (autorisations en recto seul pour le découpage)
+  box.innerHTML = `<h3>Étape 1 / 2 : autorisations parents</h3>
+    <p style="margin:0">Imprime-les en <b>recto seul</b> : chaque feuille sera découpée en 3 autorisations.</p>
+    <div class="wiz-nav"><button onclick="fermerModal()">Annuler</button>
+    <button class="go" onclick="imprimerEtape2()">🖨 Imprimer les autorisations</button></div>`;
+  document.getElementById('modal').classList.add('open');
+}
+function imprimerEtape2(){
+  const n = pagesRecap(S());
+  lancerImpression('parents');
+  const box = document.getElementById('modalBox');
+  box.innerHTML = `<h3>Étape 2 / 2 : récapitulatif direction</h3>
+    ${n>1 ? consigneRectoVerso(n) : '<p style="margin:0">Le récapitulatif tient sur une seule page.</p>'}
+    <div class="wiz-nav"><button onclick="fermerModal()">Terminer</button>
+    <button class="go" onclick="fermerModal();lancerImpression('direction')">🖨 Imprimer le récapitulatif</button></div>`;
 }
 
 /* Saisie formulaire */
