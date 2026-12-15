@@ -279,7 +279,7 @@
         <div><label>AS concernée</label>
           <select data-f="as">
             <option>Gymnastique</option><option>Danse</option><option>Basketball</option>
-            <option>Football masculin</option><option>Football féminin</option><option value="__autre">Autre…</option>
+            <option>Football masculin</option><option>Football féminin</option><option>Cross</option><option value="__autre">Autre…</option>
           </select>
         </div>
         <div><label>Type</label>
@@ -476,6 +476,7 @@ const ACTIVITES = [
   {k:'Basketball',        label:'Basketball',        ico:'🏀', c:'#E8731A', t:'#fff'},
   {k:'Football féminin',  label:'Football féminin',  ico:'⚽', c:'#E6519A', t:'#fff'},
   {k:'Football masculin', label:'Football masculin', ico:'⚽', c:'#1F3FBF', t:'#fff'},
+  {k:'Cross',             label:'Cross',             ico:'🏃', c:'#2E8B57', t:'#fff'},
   {k:'__autre',           label:'Autre AS',          ico:'➕', c:'#667085', t:'#fff'},
 ];
 const act = k => ACTIVITES.find(a=>a.k===k) || ACTIVITES[ACTIVITES.length-1];

@@ -1,13 +1,13 @@
 # 🚌 Sorties AS UNSS — Collège Pasteur
 
-Application web pour préparer les sorties de l'Association Sportive (UNSS) : **Danse, Gymnastique, Basketball, Football féminin, Football masculin**.
+Application web pour préparer les sorties de l'Association Sportive (UNSS) : **Danse, Gymnastique, Basketball, Football féminin, Football masculin, Cross**.
 
 **Accès :** https://louisodilonschneider-web.github.io/Sortie-AS/
 
 ## Fonctions
 - Accueil par activité (boutons de couleur) et historique des sorties (à venir / passées)
 - Assistant pas à pas (téléphone, tablette, ordinateur) qui mène directement à l'aperçu et à l'impression
-- Enseignant responsable présélectionné selon l'AS (Gym : M. SCHNEIDER, Danse : Mme ALLARD, Basket : Mme WATTRON, Foot féminin : M. JACCAZ, Foot masculin : M. BROS), ajout d'autres accompagnateurs possible
+- Enseignant responsable présélectionné selon l'AS (Gym : M. SCHNEIDER, Danse : Mme ALLARD, Basket : Mme WATTRON, Foot féminin : M. JACCAZ, Foot masculin : M. BROS ; Cross : pas de responsable par défaut, les 5 enseignants proposés), ajout d'autres accompagnateurs possible
 - 6 prochains mercredis proposés, carnet de lieux et horaires types
 - Effectif de chaque AS importé une fois (fichier CSV, export Pronote ou tableur), puis sélection des élèves d'un toucher pour chaque sortie ; ajout manuel toujours possible
 - Suivi des autorisations rendues
