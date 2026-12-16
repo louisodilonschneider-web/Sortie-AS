@@ -11,6 +11,7 @@ Application web pour préparer les sorties de l'Association Sportive (UNSS) : **
 - 6 prochains mercredis proposés, carnet de lieux et horaires types
 - Effectif de chaque AS importé une fois (fichier CSV, export Pronote ou tableur), puis sélection des élèves d'un toucher pour chaque sortie ; ajout manuel toujours possible
 - Option « autorisations vierges » : feuilles de 3 exemplaires avec pointillés, noms écrits à la main (liste vide à compléter dans le récapitulatif)
+- Bus urbain / transports en commun : numéro du bus renseigné par l'enseignant et question aux parents (descente avant ou après le collège, à l'arrêt de leur choix), avec colonne « Descente bus » dans le récapitulatif direction
 - Suivi des autorisations rendues
 - Accompagnateurs (nom, fonction, téléphone)
 - **Impression A4** : 3 autorisations parentales par page à découper, récapitulatif pour la direction (prêt pour le recto-verso s'il fait plusieurs pages : marges, numéros de page, en-tête répété), ou les deux à la suite

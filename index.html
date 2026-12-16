@@ -172,6 +172,10 @@
   .slip .ident{text-align:center}
   .slip u{text-underline-offset:2px}
   .slip .sign{margin-top:1mm}
+  .slip.compact{font-size:10pt;line-height:1.3}
+  .slip.compact p{margin-bottom:1.6mm}
+  .slip .bus{font-size:9.5pt;line-height:1.3;border:1px solid #000;border-radius:2mm;padding:1mm 2mm;margin:0 6mm 2mm}
+  .slip .bus .cases{white-space:nowrap}
   .page.direction{font-size:10pt;line-height:1.35}
   .dir-head{display:flex;justify-content:space-between;border-bottom:1.5px solid #000;padding-bottom:3mm;margin-bottom:5mm;font-size:9.5pt}
   .dir-head strong{font-size:11pt}
@@ -337,9 +341,13 @@
         <div><label>Transport</label>
           <select data-f="transport">
             <option value="bus">Bus</option><option value="car">Car</option><option value="minibus">Minibus</option>
-            <option value="tc">Transports en commun</option><option value="pied">À pied</option>
+            <option value="busurbain">Bus urbain</option><option value="tc">Transports en commun</option><option value="pied">À pied</option>
           </select>
         </div>
+      </div>
+      <div class="row r2" id="rowBus" style="display:none">
+        <div><label>N° du bus pour le retour</label><input data-f="busNum" placeholder="ex. 303" inputmode="numeric"></div>
+        <div style="align-self:end"><label class="check"><input type="checkbox" data-f="descente"> Demander aux parents si l'élève peut descendre avant ou après le collège</label></div>
       </div>
       <div class="row r2">
         <div><label>Retour au collège vers</label><input type="time" data-f="retour1"></div>
@@ -595,7 +603,7 @@ function rendreApercu(){
     ['Événement', `${esc(s.type)} ${esc(s.niveau||'')} UNSS`],
     ['Lieu', s.lieu ? `${esc(s.lieu)}${s.adresse?', '+esc(s.adresse):''}${s.ville?' – '+esc(s.ville):''}` : '<i>à compléter</i>'],
     ['Horaires', `${s.liberation?'Cours '+fH2(s.liberation)+' · ':''}Départ ${fH2(s.depart)} · Retour vers ${fRetour(s)}`],
-    ['Organisation', `${fTransport(s.transport).replace(/^./,c=>c.toUpperCase())}${s.repas?' · repas à prévoir':''}`],
+    ['Organisation', `${fTransport(s.transport).replace(/^./,c=>c.toUpperCase())}${s.busNum && transportPublic(s)?' (bus n° '+esc(s.busNum)+')':''}${descenteActive(s)?' · descente avant/après le collège demandée':''}${s.repas?' · repas à prévoir':''}`],
     ['Encadrement', acc.length ? acc.map(x=>esc(x.nom)).join(', ') : '<i>aucun</i>'],
     ['Élèves', s.modeVierge ? `Autorisations vierges (noms à la main) · ${nbFeuillesVierges(s)} feuille(s) = ${nbFeuillesVierges(s)*3} exemplaires` : `${s.eleves.length} élève${s.eleves.length>1?'s':''}${s.eleves.length?` · ${r}/${s.eleves.length} autorisations rendues`:''}`],
   ];
@@ -631,7 +639,11 @@ function fRetour(s){
   if(!s.retour1) return '………';
   return s.retour2 ? `${fH(s.retour1)}-${fH(s.retour2)}` : fH(s.retour1);
 }
-function fTransport(t){ return ({bus:'en bus',car:'en car',minibus:'en minibus',tc:'en transports en commun',pied:'à pied'})[t] || 'en bus'; }
+function fTransport(t){ return ({bus:'en bus',car:'en car',minibus:'en minibus',busurbain:'en bus urbain',tc:'en transports en commun',pied:'à pied'})[t] || 'en bus'; }
+/* Bus urbain / transports en commun : on demande aux familles si l'élève peut descendre avant ou après le collège */
+function transportPublic(s){ return s.transport==='busurbain' || s.transport==='tc'; }
+function descenteActive(s){ return transportPublic(s) && s.descente!==false; }
+function majRowBus(){ const r = document.getElementById('rowBus'); if(r) r.style.display = transportPublic(S()) ? '' : 'none'; }
 function fLieu(s){
   const art = s.article || 'au';
   const lieu = s.lieu ? esc(s.lieu) : '…………………';
@@ -659,12 +671,13 @@ function slip(s, e){
   const ville = s.ville ? esc(s.ville) : '…………………';
   const adresse = s.adresse ? `, <b>${esc(s.adresse)}</b>` : '';
   const infos = s.infos ? `<p>${esc(s.infos).replace(/\n/g,'<br>')}</p>` : '';
-  return `<div class="slip">
+  return `<div class="slip${descenteActive(s)?' compact':''}">
     <h3>Autorisation parentale - ${esc(s.type)} UNSS ${esc(nomAS(s))}</h3>
     <p class="ident">${parent}${enfant}<br>en classe de ${classe} à participer à la ${intitule(s)}.</p>
     <p>Celle-ci se déroulera le <b>${fDate(s.date)}</b> à <b>${ville}</b>,<br>${fLieu(s)}${adresse}.</p>
     <p>${s.liberation ? `Les élèves seront libérés de cours à ${fH2(s.liberation)}.<br>` : ''}<b>Le départ du collège est prévu à ${fH2(s.depart)}.</b>${s.repas ? '<br><u>Prévoir un repas pour le midi</u>.' : ''}</p>
-    <p>Le retour est prévu au collège vers ${fRetour(s)}.<br>Le trajet se fera ${fTransport(s.transport)}.</p>
+    <p>Le retour est prévu au collège vers ${fRetour(s)}.<br>Le trajet se fera ${fTransport(s.transport)}${s.busNum && transportPublic(s) ? ` (bus n° <b>${esc(s.busNum)}</b>)` : ''}.</p>
+    ${descenteActive(s) ? `<p class="bus">Au retour, j'autorise mon enfant à descendre du bus${s.busNum ? ` n° <b>${esc(s.busNum)}</b>` : ''} avant ou après le collège, à l'arrêt de mon choix :<br><span class="cases">☐ Oui, à l'arrêt : ……………………………&nbsp;&nbsp;&nbsp;&nbsp;☐ Non, il/elle descend au collège</span></p>` : ''}
     ${infos}
     <p>Numéro à contacter en cas d'urgence : ……………………………</p>
     <p class="sign">Signature ……………………</p>
@@ -695,6 +708,7 @@ function docParents(s){
 }
 
 function docDirection(s){
+  const desc = descenteActive(s);
   const el = trierEleves(s.eleves);
   const parClasse = {};
   el.forEach(e=>{ const c=e.classe||'?'; parClasse[c]=(parClasse[c]||0)+1; });
@@ -703,10 +717,10 @@ function docDirection(s){
   const rendues = el.filter(e=>e.rendue).length;
   const lignes = el.length ? el.map((e,i)=>`<tr>
       <td class="c">${i+1}</td><td>${esc(e.nom)}</td><td>${esc(e.prenom)}</td><td class="c">${esc(e.classe)}</td>
-      <td class="c">${e.rendue?'✔':'☐'}</td><td class="c">☐</td></tr>`).join('')
+      <td class="c">${e.rendue?'✔':'☐'}</td>${desc?'<td class="c">☐ oui ☐ non</td>':''}<td class="c">☐</td></tr>`).join('')
     : s.modeVierge
-      ? Array.from({length:25},(_,i)=>`<tr><td class="c">${i+1}</td><td>&nbsp;</td><td></td><td></td><td class="c">☐</td><td class="c">☐</td></tr>`).join('')
-      : `<tr><td colspan="6" class="c">Aucun élève inscrit</td></tr>`;
+      ? Array.from({length:25},(_,i)=>`<tr><td class="c">${i+1}</td><td>&nbsp;</td><td></td><td></td><td class="c">☐</td>${desc?'<td class="c">☐ oui ☐ non</td>':''}<td class="c">☐</td></tr>`).join('')
+      : `<tr><td colspan="${desc?7:6}" class="c">Aucun élève inscrit</td></tr>`;
   const acc = (s.accompagnateurs||[]).filter(a=>a.nom||a.tel);
   const tabAcc = `<p class="effectif"><b>Accompagnateurs : ${acc.length}</b>${acc.length&&el.length?` – taux d'encadrement : 1 adulte pour ${(el.length/acc.length).toFixed(1).replace('.0','').replace('.',',')} élèves`:''}</p>
     <table class="eleves" style="margin-bottom:5mm">
@@ -722,7 +736,8 @@ function docDirection(s){
     ['Libération des cours', s.liberation?fH2(s.liberation):'—'],
     ['Départ du collège', s.depart?fH2(s.depart):'—'],
     ['Retour au collège', s.retour1?'vers '+fRetour(s):'—'],
-    ['Transport', fTransport(s.transport).replace(/^en /,'').replace(/^./,c=>c.toUpperCase())],
+    ['Transport', fTransport(s.transport).replace(/^en /,'').replace(/^./,c=>c.toUpperCase()) + (s.busNum && transportPublic(s) ? ` – bus n° ${esc(s.busNum)}` : '')],
+    ...(descenteActive(s) ? [['Descente du bus', "Autorisation demandée aux familles : descente avant ou après le collège (voir colonne « Descente »)"]] : []),
     ['Repas', s.repas?'Repas tiré du sac (prévu par les familles)':'Non concerné'],
   ];
   if(s.infos) lignesInfo.push(['Consignes aux familles', esc(s.infos).replace(/\n/g,'<br>')]);
@@ -740,7 +755,7 @@ function docDirection(s){
     <p class="effectif" ${s.modeVierge && !el.length ? 'style="display:none"' : ''}><b>Effectif : ${el.length} élève${el.length>1?'s':''}</b>${repartition?' ('+repartition+')':''} – Autorisations rendues : <b>${rendues}/${el.length}</b></p>
     <table class="eleves">
       <thead><tr><th class="c" style="width:9mm">N°</th><th>Nom</th><th>Prénom</th><th class="c" style="width:20mm">Classe</th>
-        <th class="c" style="width:24mm">Autorisation</th><th class="c" style="width:18mm">Présent</th></tr></thead>
+        <th class="c" style="width:24mm">Autorisation</th>${desc?'<th class="c" style="width:30mm">Descente bus</th>':''}<th class="c" style="width:18mm">Présent</th></tr></thead>
       <tbody>${lignes}</tbody>
     </table>
     <div class="visas">
@@ -759,6 +774,8 @@ function remplirFormulaire(){
   });
   document.querySelectorAll('[data-g]').forEach(inp=>{ inp.value = etat[inp.dataset.g] || ''; });
   document.getElementById('rowAutre').style.display = s.as==='__autre' ? '' : 'none';
+  const cbD = document.querySelector('[data-f="descente"]'); if(cbD) cbD.checked = s.descente!==false;
+  majRowBus();
   majSelect(); majEleves(); majAcc(); majPicks(); majPicker(); rendre();
 }
 function majAcc(){
@@ -894,6 +911,7 @@ document.querySelectorAll('[data-f]').forEach(inp=>{
     const s = S(); const k = inp.dataset.f;
     s[k] = inp.type==='checkbox' ? inp.checked : inp.value;
     if(k==='as') document.getElementById('rowAutre').style.display = s.as==='__autre' ? '' : 'none';
+    if(k==='transport') majRowBus();
     sauver(); rendre();
     if(['as','asAutre','date','lieu'].includes(k)) majSelect();
     if(k==='date') majPicks();
@@ -1133,7 +1151,10 @@ const WIZ = [
   }},
   {titre:"Organisation", aide:"Transport, repas et consignes pour les familles.", corps:()=>{
     const s = S();
-    return `<label>Transport</label><div class="opts-grid">${[['bus','Bus'],['car','Car'],['minibus','Minibus'],['tc','Transports en commun'],['pied','À pied']].map(([v,l])=>optBtn('transport',v,l)).join('')}</div>
+    const bus = transportPublic(s) ? `<label>N° du bus pour le retour</label><input data-w="busNum" value="${esc(s.busNum||'')}" placeholder="ex. 303" inputmode="numeric">
+      <label>Demander aux parents si l'élève peut descendre du bus avant ou après le collège ?</label>
+      <div class="opts-grid">${optBtn('descente',true,'Oui, demander')}${optBtn('descente',false,'Non')}</div>` : '';
+    return `<label>Transport</label><div class="opts-grid">${[['bus','Bus'],['car','Car'],['minibus','Minibus'],['busurbain','Bus urbain'],['tc','Transports en commun'],['pied','À pied']].map(([v,l])=>optBtn('transport',v,l)).join('')}</div>${bus}
       <label>Prévoir un repas pour le midi ?</label><div class="opts-grid">${optBtn('repas',true,'Oui')}${optBtn('repas',false,'Non')}</div>
       <label>Consignes complémentaires (facultatif)</label><textarea data-w="infos" rows="3" placeholder="ex. Prévoir la tenue de compétition et une gourde.">${esc(s.infos)}</textarea>`;
   }},
@@ -1181,7 +1202,7 @@ const WIZ = [
       ['Date', s.date ? fDate(s.date) : '<i>à compléter</i>', 1],
       ['Lieu', s.lieu ? `${esc(s.lieu)}${s.adresse?', '+esc(s.adresse):''}${s.ville?' – '+esc(s.ville):''}` : '<i>à compléter</i>', 2],
       ['Horaires', `${s.liberation?'Cours '+fH2(s.liberation)+'<br>':''}Départ ${fH2(s.depart)}<br>Retour vers ${fRetour(s)}`, 3],
-      ['Organisation', `${fTransport(s.transport).replace(/^./,c=>c.toUpperCase())}${s.repas?'<br>Repas à prévoir':''}${s.infos?'<br>'+esc(s.infos):''}`, 4],
+      ['Organisation', `${fTransport(s.transport).replace(/^./,c=>c.toUpperCase())}${s.busNum && transportPublic(s)?' (bus n° '+esc(s.busNum)+')':''}${descenteActive(s)?'<br>Descente avant/après le collège demandée aux parents':''}${s.repas?'<br>Repas à prévoir':''}${s.infos?'<br>'+esc(s.infos):''}`, 4],
       ['Encadrement', (s.accompagnateurs||[]).length ? s.accompagnateurs.map(x=>esc(x.nom)).join(', ') : '<i>aucun</i>', 5],
       ['Élèves', s.modeVierge ? `Autorisations vierges : ${nbFeuillesVierges(s)} feuille(s), ${nbFeuillesVierges(s)*3} exemplaires` : s.eleves.length ? `${s.eleves.length} élève${s.eleves.length>1?'s':''}<br><small>${trierEleves(s.eleves).map(e=>esc(e.prenom+' '+e.nom)).join(', ')}</small>` : '<i>aucun</i>', 6],
     ];
@@ -1189,7 +1210,7 @@ const WIZ = [
   }},
 ];
 function optBtn(k, v, label){
-  const on = S()[k]===v || (k==='repas' && !!S()[k]===v);
+  const on = k==='descente' ? (S().descente!==false)===v : (S()[k]===v || (k==='repas' && !!S()[k]===v));
   return `<button class="opt ${on?'on':''}" onclick='wizSet(${JSON.stringify(k)},${JSON.stringify(v)})'>${esc(label)}</button>`;
 }
 function prochainsMercredis(n){
